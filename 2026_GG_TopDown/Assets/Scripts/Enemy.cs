@@ -56,6 +56,3 @@ public class Enemy : MonoBehaviour
         sr.sprite = currentSprites[frameIndex];
     }
 }
-
-
-

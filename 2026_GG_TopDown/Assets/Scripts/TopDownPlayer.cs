@@ -31,7 +31,10 @@ public class TopDownPlayer : MonoBehaviour
     {
         if (dialogueBox.isOpen) { moveInput = Vector2.zero; }   // Update 첫 줄에 추가
         rb.linearVelocity = moveInput * moveSpeed;
-        rb.linearVelocity = moveInput * moveSpeed;
+        float speed = moveSpeed;
+        if (Keyboard.current.leftShiftKey.isPressed) { speed *= 1.8f; }
+        rb.linearVelocity = moveInput * speed;
+
         if (facingDir.y > 0) { currentSprites = upSprites; }
         else if (facingDir.y < 0) { currentSprites = downSprites; }
         else if (facingDir.x < 0) { currentSprites = leftSprites; }

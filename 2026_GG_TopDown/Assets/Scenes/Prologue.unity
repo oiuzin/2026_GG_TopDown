@@ -325,7 +325,7 @@ MonoBehaviour:
   picture: {fileID: 805739403}
   nameText: {fileID: 873545872}
   bodyText: {fileID: 575563528}
-  nextScene: OR
+  nextScene: Stage1
 --- !u!1 &575563526
 GameObject:
   m_ObjectHideFlags: 0
@@ -520,7 +520,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2509031894683348256, guid: 9a4fccd88f000f24c9b0da74487fdd9f, type: 3}
+  m_Sprite: {fileID: -9197614001361547850, guid: 2935af0a5d46716448af4ab276eb3520, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

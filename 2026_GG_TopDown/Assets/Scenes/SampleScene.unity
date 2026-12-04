@@ -291,8 +291,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uBC14\uC9C0 \uC8FC\uBA38\uB2C8\uC5D0 \uBB34\uC5B8\uAC00 \uB4E4\uC5B4\uC788\uB2E4."
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uCD08\uCF5C\uB9BF\uC744 \uC5BB\uC5C8\uB2E4."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -5472,6 +5474,7 @@ MonoBehaviour:
   lines:
   - speaker: "\uB450\uB354\uC9C0 \uCD0C\uC7A5"
     text: "\uACE0\uB9D9\uB124. \uC9D1\uC774\uB098 \uCC3D\uACE0 \uCABD\uC744 \uB458\uB7EC\uBCF4\uAC8C."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -5689,8 +5692,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uC6C0\uD30C\uB8F8\uD30C\uB460\uD30C\uB370...?"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uD574\uC11D\uD560 \uC218 \uC5C6\uB2E4..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -6297,8 +6302,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uB098\uBB34\uAC00 \uC4F0\uB7EC\uC838 \uC788\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uC790\uB97C \uBB34\uC5B8\uAC00\uAC00 \uC5C6\uC744\uAE4C..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -11269,6 +11276,7 @@ MonoBehaviour:
   - speaker: "\uB450\uB354\uC9C0 \uCD0C\uC7A5"
     text: "\uADF8\uB7F0\uAC00. \uB9C8\uC74C\uC774 \uBC14\uB00C\uBA74 \uB2E4\uC2DC
       \uC624\uAC8C."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -11436,8 +11444,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uBB3C\uC774 \uAC00\uB4DD \uB2F4\uACA8 \uC788\uB294 \uD1B5\uC774\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uB108\uBB34 \uBB34\uAC70\uC6CC\uC11C \uC62E\uAE38 \uC218 \uC5C6\uB2E4..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -11640,9 +11650,11 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uC544\uC9C1 \uB9C8\uB974\uC9C0 \uC54A\uC740 \uC6B0\uBB3C\uC774\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uB108\uBB34 \uAE4A\uC5B4\uC11C \uBC14\uB2E5\uC774 \uBCF4\uC774\uC9C0
       \uC54A\uB294\uB2E4..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -12720,8 +12732,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uBB3C\uC774 \uAC00\uB4DD \uB2F4\uACA8 \uC788\uB294 \uD1B5\uC774\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uB108\uBB34 \uBB34\uAC70\uC6CC\uC11C \uC62E\uAE38 \uC218 \uC5C6\uB2E4..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -12923,8 +12937,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uBB3C\uC774 \uAC00\uB4DD \uB2F4\uACA8 \uC788\uB294 \uD1B5\uC774\uB2E4."
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uB108\uBB34 \uBB34\uAC70\uC6CC\uC11C \uC62E\uAE38 \uC218 \uC5C6\uB2E4..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -13125,6 +13141,7 @@ MonoBehaviour:
   - speaker: "\uB450\uB354\uC9C0 \uCD0C\uC7A5"
     text: "\uADF8\uB7F0\uAC00. \uB9C8\uC74C\uC774 \uBC14\uB00C\uBA74 \uB2E4\uC2DC
       \uC624\uAC8C."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -13390,8 +13407,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uB098\uBB34\uAC00 \uC4F0\uB7EC\uC838 \uC788\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uC790\uB97C \uBB34\uC5B8\uAC00\uAC00 \uC5C6\uC744\uAE4C..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -13760,8 +13779,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uB098\uBB34\uAC00 \uC4F0\uB7EC\uC838 \uC788\uB2E4."
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uC790\uB97C \uBB34\uC5B8\uAC00\uAC00 \uC5C6\uC744\uAE4C..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -13969,8 +13990,10 @@ MonoBehaviour:
   - speaker: 
     text: "\uC5F4\uB824 \uC788\uB294 \uC0C1\uC790\uC5D0 \uBB34\uC5B8\uAC00\uAC00
       \uBE5B\uB098 \uBCF4\uC778\uB2E4."
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uB3C4\uB07C\uB97C \uC5BB\uC5C8\uB2E4"
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -14757,14 +14780,19 @@ MonoBehaviour:
   lines:
   - speaker: "\uB450\uB354\uC9C0?"
     text: "\uC6C0\uD30C\uB8F8\uD30C\uB8F8\uD30C?"
+    portrait: {fileID: 0}
   - speaker: "\uB098"
     text: "\uC608?"
+    portrait: {fileID: 0}
   - speaker: "\uB450\uB354\uC9C0?"
     text: "\uB8F8\uD30C\uB8F8\uD30C\uCBE7!"
+    portrait: {fileID: 0}
   - speaker: "\uB098"
     text: "\uC608...?"
+    portrait: {fileID: 0}
   - speaker: "\uB450\uB354\uC9C0?"
     text: "\uCD08...\uC6C0\uD314\uBB4E\uB9C8\uCF5C\uB8F8\uD30C\uB9AC\uB9AC\uD30C\uB9BF."
+    portrait: {fileID: 0}
   choice1: "\uCD08\uCF5C\uB9BF\uC744 \uAC00\uC838\uC624\uB77C\uACE0\uC694?"
   choice2: "\uADC0\uCC2E\uC544\uB1E8."
   onChoice1:
@@ -19597,6 +19625,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueBox
   panel: {fileID: 474552547}
+  portraitImage: {fileID: 0}
   nameText: {fileID: 867023959}
   bodyText: {fileID: 520718995}
   choicePanel: {fileID: 2009515085}
@@ -19655,8 +19684,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uB098\uBB34\uAC00 \uC4F0\uB7EC\uC838 \uC788\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uC790\uB97C \uBB34\uC5B8\uAC00\uAC00 \uC5C6\uC744\uAE4C..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -20030,6 +20061,7 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uC7A0\uACA8 \uC788\uB2E4. \uC5F4\uC1E0\uAC00 \uD544\uC694\uD558\uB2E4."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -20511,6 +20543,7 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uC7A0\uACA8 \uC788\uB2E4. \uC5F4\uC1E0\uAC00 \uD544\uC694\uD558\uB2E4."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -20571,15 +20604,20 @@ MonoBehaviour:
   lines:
   - speaker: "\uB450\uB354\uC9C0?"
     text: "\uC6C0\uD30C\uB8F8\uD30C\uB8F8\uD30C?"
+    portrait: {fileID: 0}
   - speaker: "\uB098"
     text: "\uC608?"
+    portrait: {fileID: 0}
   - speaker: "\uB450\uB354\uC9C0?"
     text: "\uC6C0\uD30C\uB8F8..."
+    portrait: {fileID: 0}
   - speaker: "\uB098"
     text: "\uB2D8\uB3C4 \uCD08\uCF5C\uB9BF \uD544\uC694\uD558\uC138\uC694?"
+    portrait: {fileID: 0}
   - speaker: "\uB450\uB354\uC9C0 \uC8FC\uBBFC"
     text: "\u3134\u3134 \uB0A8\uB294 \uC5F4\uC1E0\uAC00 \uD558\uB098 \uC788\uB294\uB370,
       \uAC00\uC838\uAC00\uACA0\uB098?"
+    portrait: {fileID: 0}
   choice1: "\uC624\uC608~"
   choice2: "\uC544\uB178\uB189."
   onChoice1:
@@ -21065,6 +21103,7 @@ MonoBehaviour:
   lines:
   - speaker: "\uB450\uB354\uC9C0 \uCD0C\uC7A5"
     text: "\uACE0\uB9D9\uB124. \uC9D1\uC774\uB098 \uCC3D\uACE0 \uCABD\uC744 \uB458\uB7EC\uBCF4\uAC8C."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
@@ -21263,8 +21302,10 @@ MonoBehaviour:
   lines:
   - speaker: 
     text: "\uB098\uBB34\uAC00 \uC4F0\uB7EC\uC838 \uC788\uB2E4"
+    portrait: {fileID: 0}
   - speaker: 
     text: "\uC790\uB97C \uBB34\uC5B8\uAC00\uAC00 \uC5C6\uC744\uAE4C..."
+    portrait: {fileID: 0}
   choice1: 
   choice2: 
   onChoice1:
