@@ -110,10 +110,10 @@ MonoBehaviour:
     point: {x: 146, y: 96}
     destination: {x: 34, y: 12}
     scene: ""
-  - label: "야외로 나가기"
+  - label: "연구동으로 이동"
     point: {x: 9, y: 16}
-    destination: {x: 30, y: 23}
-    scene: "ArcticOutdoorMap"
+    destination: {x: 20, y: 10}
+    scene: "Stage3_ResearchMap"
 --- !u!1 &2000
 GameObject:
   m_ObjectHideFlags: 0
