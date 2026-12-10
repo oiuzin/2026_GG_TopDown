@@ -83,14 +83,22 @@ public sealed class ReportStageOne : MonoBehaviour
     [SerializeField] private Passage[] passages;
     private static Vector2Int? arrival;
     private static readonly HashSet<string> power = new HashSet<string>();
-    private bool loopStarted;
-    private int loopPasses;
+    private static readonly HashSet<string> research = new HashSet<string>();
+    private readonly List<(SpriteRenderer Actor, Sprite[][] Frames)> stalkers = new();
+    private readonly float[] mutationTime = new float[4];
+    private readonly int[] mutationDirection = new int[4];
+    private RawImage vignette;
+    private Texture2D[] flashlightMasks;
+    private bool whiteoutRun, searching;
+    private float snowTimer, snowDistance, snowGrace;
+    private SpriteRenderer[] casualties;
 
     public static void ResetRun()
     {
         PlayerPrefs.DeleteKey(CheckpointKey);
         PlayerPrefs.Save();
         power.Clear();
+        research.Clear();
         arrival = null;
     }
 
@@ -112,7 +120,7 @@ public sealed class ReportStageOne : MonoBehaviour
                 if (obstacle && obstacle.isActiveAndEnabled) furnitureBounds.Add(obstacle.bounds);
         BuildInterface();
         playerFrames = ReportUI.Sheet("Crew/R/walk-128px", 3, 4, CrewPixelsPerUnit);
-        enemyFrames = ReportUI.Sheet("Crew/spider", 3, 4, 43);
+        enemyFrames = ReportUI.Sheet("Crew/E_Chase_96x96", 3, 4, 48);
         morphFrames = ReportUI.Sheet("Crew/morph", 4, 2, 60);
         LoadPortrait("R");
         player = scenePlayer ? scenePlayer : RendererAt("R", playerFrames[0], Entry, 5);
@@ -130,7 +138,8 @@ public sealed class ReportStageOne : MonoBehaviour
             SetupPassages();
             if (scenario == 1) SetupMainStory();
             else if (scenario == 2) SetupPowerStory();
-            else SetupWhiteout();
+            else if (scenario == 3) SetupWhiteout();
+            else SetupResearch();
         }
 
         Follow(1);
@@ -149,13 +158,22 @@ public sealed class ReportStageOne : MonoBehaviour
                 ? new Vector2Int(19, 4) : arrival ?? mapSpawn);
         arrival = null;
         room = scenario == 1 ? "침실 D" : "복도";
+        if (scenario == 3 && research.Contains("최종 기록")) BeginSnow();
         Follow(1);
         ShowObjective(player.transform.position);
         if (scenario == 1)
-            Speak(null, "R|교대 시간 전이다. 출입 카드를 챙기고 식당에 가 보자.");
+        {
+            room = "식당";
+            player.transform.position = MainBuildingPlan.World(new Vector2Int(8, 146));
+            Follow(1);
+            OpenLounge();
+        }
         else if (scenario == 2 && !power.Contains("부품"))
-            Speak(null, "본부|발전 설비 상태를 확인하십시오.",
-                "R|전원이 내려갔다. 정비실에 교체 부품이 있는지 먼저 확인하자.");
+            Speak(null, "D|야, 괜찮냐? 사람 놀라게 하기는.", "C|무리해서 일어나지 마.",
+                "T|쓰러지기 전에 무슨 일이 있었는지 기억나십니까?",
+                "R|…잘 기억나지 않습니다.", "R|(분명히 죽어 있었다. 네 사람 모두. E는 보이지 않는다.)",
+                "C|발전기 상태가 좋지 않다. 구조선이 도착할 때까지 전력을 유지해야 해.",
+                "R|제가 확인하겠습니다.");
     }
 
     private SpriteRenderer RendererAt(string name, Sprite sprite, Vector2Int cell, int order)
@@ -226,54 +244,103 @@ public sealed class ReportStageOne : MonoBehaviour
             {
                 if (external)
                 {
+                    if (scenario == 2 && !power.Contains("기록"))
+                    {
+                        Speak(null, "R|발전기를 재가동하고 내부 네트워크 기록을 확인해야 한다.");
+                        return;
+                    }
+                    if (scenario == 4 && passage.scene == "Stage3_BasementMap" &&
+                        (!research.Contains("기록001") || !research.Contains("CCTV") || !research.Contains("카드")))
+                    {
+                        Speak(null, "시스템|지하 출입 권한이 필요합니다. 기록, CCTV와 출입 카드를 확인하십시오.");
+                        return;
+                    }
+                    if (scenario == 4 && passage.scene == "ArcticOutdoorMap" && !research.Contains("최종 기록"))
+                    {
+                        Speak(null, "R|아직 지하 기록을 확인하지 않았다.");
+                        return;
+                    }
+                    if (scenario == 1)
+                    {
+                        StartCoroutine(CollapseOutside());
+                        return;
+                    }
                     arrival = passage.destination;
                     SceneManager.LoadScene(passage.scene);
                     return;
                 }
-                door.needKeys = scenario == 1 && destination == "관제실" && phase >= Phase.Verify ? 1 : 0;
+                door.needKeys = scenario == 1 && destination == "관제실" && phase == Phase.Chase ? 1 : 0;
                 if (!Travel(door, destination))
-                    Speak(null, "R|관제실이 잠겼다. 침실 D의 출입 카드를 찾아야 한다.");
+                    Speak(null, "시스템|관제실 출입 권한이 필요합니다.");
                 else if (scenario == 1 && destination == "식당" && !loungeOpened)
                     OpenLounge();
-                else if (scenario == 1 && phase == Phase.Blackout && destination == "복도")
-                    RevealE();
-                else if (scenario == 2 && destination == "복도" && power.Contains("부품") && !power.Contains("표식")
-                    && !loopStarted)
-                {
-                    loopStarted = true;
-                    Speak(null, "R|정비실에서 나왔는데… 아까 지나온 복도가 다시 보인다.");
-                }
+
+
             }, () => scenario == 1
                 ? (external ? phase == Phase.Evacuate :
                     (phase != Phase.Chase || destination == "관제실"))
-                : true);
+                : !whiteoutRun);
         }
     }
 
     private void SetupMainStory()
     {
-        AddCrew("D", 6, 145, "늦었네 R. 아직 커피는 따뜻해.", "여섯 명 먹을 건 충분해.", sceneD);
-        AddCrew("A", 12, 145, "복도에서 무거운 걸 끄는 소리가 났어.", "난방관은 아닌 것 같아.", sceneA);
-        AddCrew("T", 13, 145, "식사 기록은 다 남겼어.", "통신실 장비는 한 번 확인해 봐.", sceneT);
-        AddCrew("E", 132, 45, "음… 어제 잠은 좀 잤어요?", "저는 바람 소리가 익숙해져서요.", sceneE);
-        AddCrew("C", 30, 88, "설비 외벽 사진이 관제실에 도착했어.", "사진 보고 통신실에서 본부에 확인해.", sceneC);
-        Inspect("침실 메모", 111, 97, "아침 교대 전에 출입 카드를 챙길 것.");
-        Inspect("식탁 위 여섯 잔", 5, 145, "오늘도 늘 앉던 자리에 잔을 여섯 개 놓았다.");
-        Inspect("공동 사진", 130, 45, "바람이 잠잠했던 날, 여섯이서 함께 찍은 사진이다.");
-        Inspect("복도의 긁힌 자국", 20, 21, "안쪽 벽에 길게 긁힌 자국이 있다.");
-        Inspect("창고 지급 명부", 143, 145, "이번 지급 기록은 본부에 확인한 뒤 다시 보자.",
-            "본부가 말한 대로 방한 장비는 다섯 세트만 지급됐다.", true);
-        Inspect("관제실 출입 기록", 35, 87, "야간 출입 기록은 무전 교신 뒤에 확인할 수 있다.",
-            "기록에는 출입 코드가 여섯 번 찍혔다. 등록표와 숫자가 다르다.", true);
-        AddSpot("탐사대 등록 명부", 25, 189, InspectRoster, () => phase == Phase.Verify);
-        AddSpot("발전 설비 손상 사진", 31, 88, InspectDamagePhoto, () => phase <= Phase.Report);
-        AddSpot("본부 무전기", 88, 139, Radio, () => phase <= Phase.Verify);
+        AddCrew("D", 6, 145, "여섯 맞는데? 뭐가 잘못된 거 아니야?", "물자는 우리가 볼게.", sceneD);
+        AddCrew("A", 12, 145, "명단을 다시 확인해 보는 게 좋지 않을까요?", "물자 목록은 제가 정리하고 있어요.", sceneA);
+        AddCrew("T", 13, 145, "통신 기록에 누락된 부분이 있습니다.", "확인 중이에요.", sceneT);
+        AddCrew("E", 132, 45, "R님, 저희는 이쪽으로 가면 되겠네요.", "무리하지 마세요. 같이 하면 금방 끝날 거예요.", sceneE);
+        AddCrew("C", 30, 88, "분담한 구역부터 확인해.", "확인되면 알려 주겠다.", sceneC);
+        AddSpot("생활 기록", 130, 45, () => InspectDuty("생활 기록",
+            "R|지난번 기록까지 정리되어 있네요.", "E|늘 하던 일이잖아요."), () => phase == Phase.Verify);
+        AddSpot("인원 단말", 25, 189, () => InspectDuty("인원 단말",
+            "시스템|현장 기록 — 등록 인원 확인 불가.", "R|본부 기록과 대조할 수 없다."), () => phase == Phase.Verify);
+        AddSpot("전력 제어반", 88, 139, () => Speak(RevealE, "시스템|전력 제어반 부분 복구 완료.",
+            "무전기|……치직……", "R|응답해 주세요. 무슨 일입니까?"), () => phase == Phase.Blackout);
+        RendererAt("응급처치함", ReportUI.Asset("Main/medical-cabinet", 42), new Vector2Int(24, 8), 3);
+        AddSpot("응급처치함", 24, 8, () =>
+        {
+            evidence.Add("응급처치");
+            health.life = Mathf.Min(health.life + 1, 3);
+            Speak(null, "R|응급처치 키트를 사용했다.");
+        }, () => phase == Phase.Chase && health.life < 3 && !evidence.Contains("응급처치"));
         AddSpot("본관동 전체 봉쇄", 31, 88, () => OpenChoices("봉쇄 제어 장치",
             "비상 셔터를 내려 본관동 전체를 봉쇄한다.", "전체 봉쇄 실행", LockDown, "보류", null),
             () => phase == Phase.Chase);
-        var key = RendererAt("관제실 출입 카드", pickupSprite,
-            new Vector2Int(113, 97), 3);
-        storageKey = key.gameObject.AddComponent<Item>();
+
+        string[] members = { "D", "A", "C", "T" };
+        Vector2Int[] positions = { new(10,8), new(11,8), new(24,8), new(25,8) };
+        casualties = new SpriteRenderer[members.Length];
+        for (int i = 0; i < members.Length; i++)
+        {
+            var body = RendererAt(members[i] + " 대원", crew[i < 2 ? i : i == 2 ? 4 : 2].sprite, positions[i], 4);
+            body.transform.localRotation = Quaternion.Euler(0, 0, 80 - i * 5);
+            body.color = new Color(.52f, .45f, .48f);
+            body.enabled = false;
+            casualties[i] = body;
+        }
+    }
+
+    private void InspectDuty(string record, params string[] dialogueLines)
+    {
+        evidence.Add(record);
+        Speak(() =>
+        {
+            if (evidence.Count != 2) return;
+            phase = Phase.Blackout;
+            PlayEffect("scrape");
+            Speak(null, "시스템|전력 제어반 이상. 통신 구역의 제어반을 확인하십시오.",
+                "R|제가 확인하고 오겠습니다.");
+        }, dialogueLines);
+    }
+
+    private IEnumerator CollapseOutside()
+    {
+        cutscene = true;
+        blackout.color = Color.black;
+        yield return new WaitForSeconds(1.25f);
+        PlayerPrefs.DeleteKey(CheckpointKey);
+        PlayerPrefs.Save();
+        SceneManager.LoadScene("Stage2_PowerMap");
     }
 
     private void SetupWhiteout()
@@ -289,9 +356,21 @@ public sealed class ReportStageOne : MonoBehaviour
             light.color = new Color32(251, 207, 129, 235);
             light.transform.localScale = Vector3.one * (.30f / lamp.bounds.size.x);
         }
+        SetVignette(1, new Color32(153, 167, 184, 255));
+    }
+
+    private void SetVignette(float opacity, Color32 tint)
+    {
         var hazeObject = ReportUI.Place(blackout.transform, "제한 시야", 0, 0, 1, 1);
-        var haze = hazeObject.gameObject.AddComponent<RawImage>();
+        vignette = hazeObject.gameObject.AddComponent<RawImage>();
+        var haze = vignette;
+        haze.color = new Color(1, 1, 1, opacity);
         haze.raycastTarget = false;
+        haze.texture = CreateSightMask(tint, Vector2.zero);
+    }
+
+    private static Texture2D CreateSightMask(Color32 tint, Vector2 facing)
+    {
         const int size = 64;
         var mask = new Texture2D(size, size, TextureFormat.RGBA32, false);
         mask.wrapMode = TextureWrapMode.Clamp;
@@ -301,78 +380,232 @@ public sealed class ReportStageOne : MonoBehaviour
         {
             float dx = (x - 31.5f) / 31.5f * 1.78f;
             float dy = (y - 31.5f) / 31.5f;
-            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.46f, .77f, Mathf.Sqrt(dx * dx + dy * dy)));
-            pixels[y * size + x] = new Color32(153, 167, 184, (byte)(strength * 252));
+            var offset = new Vector2(dx, dy);
+            float distance = offset.magnitude;
+            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.46f, .77f, distance));
+            if (facing != Vector2.zero)
+            {
+                float beam = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.74f, .84f, Vector2.Dot(facing, offset.normalized)));
+                strength *= 1 - beam * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.80f, 1.2f, distance)));
+            }
+            pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * 252));
         }
         mask.SetPixels32(pixels);
         mask.Apply(false, true);
-        haze.texture = mask;
+        return mask;
     }
 
     private void SetupPowerStory()
     {
-        blackout.color = new Color(.06f, .12f, .20f, .19f);
-        if (!power.Contains("부품"))
+        SetVignette(.72f, new Color32(1, 6, 13, 255));
+        flashlightMasks = new Texture2D[4];
+        var torch = RendererAt("손전등", ReportUI.Asset("Main/flashlight", 32), new Vector2Int(145, 49), 3);
+        var fuse = RendererAt("교체 부품", ReportUI.Asset("Main/fuse", 32), new Vector2Int(144, 48), 3);
+        Vector2Int[] locations = { new(68,98), new(144,48), new(10,15), new(73,49) };
+        string[] codes = { "A", "D", "T", "C" };
+        for (int i = 0; i < codes.Length; i++)
         {
-            var item = RendererAt("정비 부품", pickupSprite,
-                new Vector2Int(144, 48), 3);
-            storageKey = item.gameObject.AddComponent<Item>();
+            string code = codes[i];
+            LoadPortrait(code);
+            var actor = RendererAt(code, ReportUI.Sheet("Crew/" + code + "/walk-128px", 3, 4, CrewPixelsPerUnit)[0], locations[i], 5);
+            var frames = new Sprite[4][];
+            for (int j = 0; j < frames.Length; j++)
+                frames[j] = ReportUI.Sheet($"Crew/{code}_Mutation_{j + 1:00}_96x96", 3, 4, 64);
+            stalkers.Add((actor, frames));
         }
-        Inspect("정비 기록", 145, 47, "작성자는 D. 그런데 작성 시각은 본관동 봉쇄 이후다.");
-        AddSpot("복도 시계", 29, 10, () => Speak(null, "R|초침이 멈췄다. 비상 안내등이 가리키는 방향만 따라가자."),
-            () => loopStarted && !power.Contains("표식"));
-        AddSpot("비상 안내등", 27, 10, () =>
-        {
-            power.Add("표식");
-            Speak(null, "R|이쪽 표시는 아까와 다르다. 안내등을 따라가니 복도가 이어진다.");
-        }, () => loopStarted && loopPasses > 0 && !power.Contains("표식"));
+
         AddSpot("발전기", 74, 49, () =>
         {
-            if (!power.Contains("부품")) { Speak(null, "R|정비실에서 교체 부품을 가져와야 한다."); return; }
-            if (!power.Contains("표식")) { Speak(null, "R|복도 안내등부터 확인해야겠다."); return; }
-            power.Add("발전기");
-            Speak(null, "R|부품을 장착했다. 발전기는 재가동 대기 상태다.");
-        }, () => true);
-        AddSpot("배전 장치", 2, 98, () =>
+            power.Add("점검");
+            Speak(null, "R|교체 부품과 손전등이 필요하다. 정비실을 찾아보자.");
+        }, () => !power.Contains("점검"));
+        AddSpot("손전등", 145, 49, () =>
         {
-            if (!power.Contains("발전기")) { Speak(null, "R|먼저 발전기에 교체 부품을 장착해야 한다."); return; }
-            OpenChoices("배전 장치", "비상 회로에 연결할 차단기를 선택한다.",
-                "비상 회로 B", () =>
-                {
-                    power.Add("배전");
-                    Speak(null, "시스템|배전 복구. 제어실에서 보조 전력을 연결하십시오.");
-                }, "주 회로 A", () => Speak(null, "시스템|과부하 감지. 비상 회로 B를 사용하십시오."));
-        }, () => true);
+            power.Add("손전등");
+            torch.enabled = false;
+            vignette.color = new Color(1, 1, 1, .52f);
+            Speak(null, "R|손전등을 챙겼다. 바라보는 쪽을 비출 수 있다.");
+        }, () => power.Contains("점검") && !power.Contains("손전등"));
+        AddSpot("퓨즈와 교체 모듈", 144, 48, () =>
+        {
+            power.Add("부품");
+            fuse.enabled = false;
+            Vector3 rear = player.transform.position + Vector3.right;
+            stalkers[0].Actor.transform.position = Walkable(rear, .15f) ? rear : player.transform.position + Vector3.left * .75f;
+            PlayEffect("scrape");
+            Speak(null, "A|R님? 아, 죄송해요. 놀라셨어요?", "R|괜찮습니다.", "R|발소리가 들리지 않았다.");
+        }, () => power.Contains("점검") && !power.Contains("부품"));
+        AddSpot("감시실 CCTV", 70, 99, () =>
+        {
+            power.Add("감시");
+            vignette.color = Color.white;
+            PlayEffect("shutter");
+            Speak(null, "CCTV 01|정비실 — A", "CCTV 02|배전실 — A",
+                "CCTV 03|감시실 앞에 네 사람이 서 있다.", "A|R님, 안에 계세요? 문 좀 열어 주세요.",
+                "시스템|정전. 비상 전력을 복구하십시오.");
+        }, () => power.Contains("부품") && power.Contains("손전등") && !power.Contains("감시"));
+        AddSpot("비상 배전반", 2, 98, () =>
+        {
+            power.Add("배전");
+            Speak(null, "시스템|비상 전력 연결.", "R|시선을 돌린 사이에… 모습이 달라졌다.");
+        }, () => power.Contains("감시") && !power.Contains("배전"));
+        AddSpot("발전기 부품 장착", 74, 49, () =>
+        {
+            power.Add("발전기");
+            Speak(null, "시스템|교체 부품 장착 완료. 제어실에서 주 발전기를 재가동하십시오.");
+        }, () => power.Contains("배전") && !power.Contains("발전기"));
         AddSpot("전력 제어 단말", 74, 97, () =>
         {
-            if (!power.Contains("배전")) { Speak(null, "시스템|발전기 정비와 배전 복구를 먼저 완료하십시오."); return; }
-            if (!power.Contains("보조 전력"))
-            {
-                power.Add("보조 전력");
-                Speak(null, "시스템|보조 전력 연결 완료. 단말을 다시 조작해 발전기를 재가동하십시오.");
-                return;
-            }
-            OpenChoices("전력 제어 단말", "준비 완료. 발전기를 재가동할까요?",
-                "발전기 재가동", CompletePower, "보류", null);
-        }, () => true);
+            power.Add("복구");
+            vignette.color = new Color(1, 1, 1, .28f);
+            PlayEffect("shutter");
+            Speak(null, "시스템|주 발전기 재가동 완료. 내부 네트워크 연결 완료.",
+                "본부|전력 공급 정상화를 확인했습니다. 구조선 도착까지 현재 상태를 유지하십시오.");
+        }, () => power.Contains("발전기") && !power.Contains("복구"));
+        AddSpot("연구동 출입 기록", 72, 99, () =>
+        {
+            power.Add("기록");
+            Speak(null, "출입 기록|R — 연구동 출입 확인.", "R|연구동에 들어간 기억은 없다.",
+                "R|직접 확인해 봐야겠다.", "시스템|연구동으로 이동하십시오.");
+        }, () => power.Contains("복구"));
     }
 
-    private void CompletePower()
+    private Vector2 FacingDirection() => playerDirection switch
     {
-        PlayerPrefs.DeleteKey(CheckpointKey);
-        PlayerPrefs.Save();
-        phase = Phase.Finished;
-        locked = true;
-        blackout.color = Color.clear;
-        PlayEffect("shutter");
-        Speak(() =>
+        0 => Vector2.down, 1 => Vector2.up, 2 => Vector2.left, _ => Vector2.right
+    };
+
+    private void UpdateStalkers(Vector2 position)
+    {
+        if (!power.Contains("배전")) return;
+        Vector2 facing = FacingDirection();
+        for (int i = 0; i < stalkers.Count; i++)
         {
-            power.Clear();
-            End("STAGE 02 CLEAR", "발전동 전력 복구 완료. 연구동 출입 권한이 열렸다.");
-        }, "시스템|전력 공급이 정상화되었습니다.",
-            "본부|연구동으로 이동하여 탐사 기록을 확보하십시오.",
-            "D|야, R. 어디 갔냐? 다들 기다리고 있어.",
-            "R|……D?");
+            if (i > 0 && !power.Contains("발전기")) continue;
+            if (i == 3 && !power.Contains("복구")) continue;
+            var (actor, frames) = stalkers[i];
+            Vector2 from = actor.transform.position;
+            var delta = from - position;
+            if (delta.sqrMagnitude > 225) continue;
+            if (delta.sqrMagnitude < 36 && Vector2.Dot(facing, delta.normalized) >= .79f
+                && ClearPath(position, from, true)) continue;
+            mutationTime[i] += Time.deltaTime;
+            int phaseIndex = mutationTime[i] < 3 ? 0 : mutationTime[i] < 7 ? 1 : mutationTime[i] < 12 ? 2 : 3;
+            var target = MainBuildingPlan.World(NextCell(MainBuildingPlan.Cell(from), ClosestEnemyCell(position)));
+            var next = Vector2.MoveTowards(from, target, (1.6f + phaseIndex * .72f) * Time.deltaTime);
+            actor.transform.position = next;
+            Animate(actor, frames[phaseIndex], next - from, ref mutationDirection[i]);
+            if ((next - position).sqrMagnitude > .38f || !ClearPath(next, position, true)) continue;
+            StartCoroutine(Scare("발전동에서 신호가 끊겼다.", frames[phaseIndex][0]));
+            return;
+        }
+    }
+
+    private void SetupResearch()
+    {
+        SetVignette(scenario == 5 ? .92f : .67f, new Color32(2, 6, 13, 255));
+        if (scenario == 4)
+        {
+            AddSpot("기록 001", 133, 99, () =>
+            {
+                research.Add("기록001");
+                Speak(null, "기록 001|본부 등록 인원과 현장 확인 인원이 일치하지 않는다.",
+                    "기록 001|현장 대원들은 추가 인원과 오랜 기간 함께 근무했다고 주장한다.");
+            }, () => true);
+            AddSpot("과거 CCTV", 70, 98, () =>
+            {
+                research.Add("CCTV");
+                PlayEffect("scrape");
+                Speak(null, "CCTV|여섯 명이 화면을 지난다. R과 E가 지하로 들어간다.",
+                    "R|이건… 언제 찍힌 거지?", "R|저기에 들어간 기억이 없어.");
+            }, () => true);
+            if (!research.Contains("카드") && pickupSprite)
+                storageKey = RendererAt("지하 출입 카드키", pickupSprite, new Vector2Int(4, 47), 3)
+                    .gameObject.AddComponent<Item>();
+            return;
+        }
+
+        Inspect("격리실 A", 63, 47, "격리실 내부에 사람이 없다. 관찰 장비만 남아 있다.");
+        Inspect("격리실 B", 79, 47, "문의 표시등은 켜져 있는데 안쪽은 텅 비었다.");
+        AddSpot("기록 002", 62, 47, () =>
+        {
+            research.Add("기록002");
+            PlayEffect("shutter");
+            Speak(null, "기록 002|개체는 인간의 외형뿐 아니라 말투, 행동 습관, 기억까지 재현할 수 있는 것으로 추정된다.",
+                "기록 002|대상자 본인 역시 정체를 인지하지 못할 가능성이 있다.");
+        }, () => true);
+        AddSpot("기록 003", 80, 47, () =>
+        {
+            research.Add("기록003");
+            PlayEffect("scrape");
+            Speak(null, "기록 003|신체 검사와 기억 검증에서 유의미한 차이를 발견하지 못했다.",
+                "기록 003|현재로서는 누구도 인간이라고 확정할 수 없다.");
+        }, () => research.Contains("기록002"));
+        AddSpot("최종 식별 기록", 14, 99, () =>
+        {
+            research.Add("최종 기록");
+            Speak(null, "최종 기록|R / E / D / A / C / T — 식별 불가.",
+                "R|내가 인간이라는 증거가 있나?",
+                "R|내가 기억하는 것들이 전부 내 기억이라는 증거는?",
+                "본부|현장 탐사대, 응답 바랍니다. 구조선이 기지 인근에 도착했습니다. 지정된 구조 지점으로 이동하십시오.");
+        }, () => research.Contains("기록003") && !research.Contains("최종 기록"));
+    }
+
+    private void BeginSnow()
+    {
+        whiteoutRun = true;
+        snowTimer = 3f;
+        Speak(null, "R|내가 움직일 때마다 반응하고 있다.", "R|움직이지 않으면 찾지 못하는 건가.",
+            "시스템|촉수 소리가 들리면 멈추십시오. 소리가 사라지면 전진하십시오. 옆이나 뒤를 바라보지 마십시오.");
+    }
+
+    private void UpdateSnow(Vector2 move)
+    {
+        snowTimer -= Time.deltaTime;
+        snowGrace -= Time.deltaTime;
+        if (snowTimer <= 0)
+        {
+            searching = !searching;
+            snowTimer = searching ? UnityEngine.Random.Range(1.5f, 2.6f) : UnityEngine.Random.Range(2.5f, 4.7f);
+            if (searching)
+            {
+                snowGrace = .2f;
+                PlayEffect("scrape");
+            }
+        }
+        heading.text = "야외  /  화이트아웃";
+        hint.text = "↑ 또는 W   ·   구조 지점까지 전진";
+        objective.text = searching ? "촉수 소리  ·  멈추세요" : "↑ 전진  ·  구조 지점으로";
+        if (Mathf.Abs(move.x) > .1f || move.y < -.1f || (searching && snowGrace <= 0 && move.y > .1f))
+        {
+            StartCoroutine(Scare("설원에서 신호가 끊겼다.", ReportUI.Sheet("Crew/W_Grab_96x96", 3, 4, 64)[0]));
+            return;
+        }
+        if (move.y <= .1f) return;
+        snowDistance += Time.deltaTime * 4;
+        player.transform.position += Vector3.up * (Time.deltaTime * 1.05f);
+        Animate(player, playerFrames, Vector2.up, ref playerDirection);
+        Follow(1);
+        if (snowDistance < 13f) return;
+        cutscene = true;
+        Speak(() => OpenChoices("R", "돌아가도 되는 걸까. 내가 그들과 같은 존재라면?",
+            "구조선에 탑승", () => SceneManager.LoadScene("EndingA"),
+            "기지에 남기", () => SceneManager.LoadScene("EndingB")),
+            "본부|생존 대원, 응답 바랍니다. 구조 지점에 도착하셨습니까?",
+            "R|…네.", "본부|확인했습니다. 구조선에 탑승하십시오.");
+    }
+
+    private IEnumerator Scare(string description, Sprite art)
+    {
+        cutscene = true;
+        PlayEffect("scrape");
+        blackout.color = Color.black;
+        var flash = ReportUI.Image(blackout.transform, "Jumpscare", .27f, .14f, .73f, .86f, Color.white);
+        flash.sprite = art;
+        flash.preserveAspect = true;
+        yield return new WaitForSeconds(.8f);
+        Destroy(flash.gameObject);
+        End("신호 소실", description);
     }
 
     private void AddRoom(string name, int doorX, int doorY, int roomX, int roomY)
@@ -438,12 +671,15 @@ public sealed class ReportStageOne : MonoBehaviour
             {
                 crew[3].transform.position = ePosition;
                 crew[4].transform.position = cPosition;
-            }, "D|늦었네. 네 잔은 늘 두던 자리에 뒀어.",
-                "R|아직 교대 시간 전이야.",
-                "A|새벽에 복도에서 뭔가 끄는 소리 들었어?",
-                "T|바람이었다면 창문부터 흔들렸겠죠.",
-                "E|음… 그 소리, 식당 앞에서 멈췄어요.",
-                "C|교대 전에 관제실 사진부터 보자. 외벽에 자국이 찍혔어.");
+                phase = Phase.Verify;
+            }, "본부|현장 탐사대, 응답 바랍니다. 현장 인원을 보고하십시오.",
+                "C|전원 확인했다. 총 여섯 명이다.",
+                "본부|다시 확인 바랍니다. 귀 탐사대는 다섯 명으로 편성되어 있습니다.",
+                "D|여섯 맞는데? 뭐가 잘못된 거 아니야?",
+                "A|명단을 다시 확인해 보는 게 좋지 않을까요?",
+                "R|기록이 잘못된 건가. 아니면 내가 누락된 건가.",
+                "C|R과 E는 생활 구역과 기록을 확인해. D와 A는 물자와 장비. T는 나와 통신을 점검한다.",
+                "E|R님, 저희는 이쪽으로 가면 되겠네요.");
             return;
         }
         Speak(() => OpenChoices("C", "점검표부터 확인할까?",
@@ -666,11 +902,7 @@ public sealed class ReportStageOne : MonoBehaviour
     {
         blackout.color = new Color(.04f, .02f, .04f, .65f);
         PlayEffect("scrape");
-        Speak(() => StartCoroutine(TransformE()),
-            "D|E, 거기서 뭐 해? 불이 나갔어.",
-            "E|음… 이름이 없으면, 내가 앉던 자리도 없어지는 거예요?",
-            "R|E. 거기서 움직이지 마.",
-            "E|왜요? 아까까지는 옆에 있어도 괜찮았잖아요.");
+        Speak(() => StartCoroutine(TransformE()), "E|그거 고칠 거예요? 그러면 안 되는데...");
     }
 
     private IEnumerator TransformE()
@@ -697,6 +929,7 @@ public sealed class ReportStageOne : MonoBehaviour
         enemy.sprite = enemyFrames[0];
         blackout.color = new Color(.15f, 0, 0, .22f);
         cutscene = false;
+        if (scenario == 1) { BeginChase(); yield break; }
         Speak(BeginChase, "E|아…… 이러면 놀라겠구나.",
             "D|뒤로 물러나!",
             "R|여기서 나가야 해…… 아니, 관제실로 가야 해.");
@@ -714,6 +947,8 @@ public sealed class ReportStageOne : MonoBehaviour
         player.transform.position = MainBuildingPlan.World(Entry);
         enemy.transform.position = enemySpawn;
         enemyTarget = enemy.transform.position;
+        if (casualties != null)
+            foreach (SpriteRenderer body in casualties) body.enabled = true;
         enemy.enabled = true;
         enemyGrace = .85f;
         lungeCooldown = 2.8f;
@@ -733,9 +968,7 @@ public sealed class ReportStageOne : MonoBehaviour
             PlayerPrefs.SetInt(CheckpointKey, 2);
             PlayerPrefs.Save();
             enemy.enabled = false;
-            Speak(() => StartCoroutine(RecoverAfterLockdown()),
-                "시스템|비상 셔터 폐쇄. 본관동 전체 봉쇄 완료.",
-                "E|R… 문 좀 열어 줘요. 여기, 너무 추워요.");
+            StartCoroutine(RecoverAfterLockdown());
             return;
         }
         Speak(() =>
@@ -749,17 +982,18 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private IEnumerator RecoverAfterLockdown()
     {
-        blackout.color = Color.black;
-        enemy.enabled = false;
-        hud.gameObject.SetActive(false);
-        var clear = ReportUI.Label(blackout.transform, "STAGE 01 CLEAR", .12f, .42f, .88f, .58f, 70, Signal);
-        yield return new WaitForSeconds(1.75f);
-        clear.gameObject.SetActive(false);
-        Destroy(clear.gameObject);
-        hud.gameObject.SetActive(true);
-        ResumeAfterLockdown();
-        Speak(null, "R|…얼마나 기절해 있었지?",
-            "R|정문은 아직 막혀 있다. 관제실 비상 해치로 나가자.");
+        blackout.color = new Color(.03f, .04f, .07f, .65f);
+        yield return new WaitForSeconds(.65f);
+        PlayEffect("scrape");
+        yield return new WaitForSeconds(1.1f);
+        PlayEffect("shutter");
+        yield return new WaitForSeconds(.36f);
+        PlayEffect("shutter");
+        Speak(() =>
+        {
+            PlayEffect("scrape");
+            ResumeAfterLockdown();
+        }, "E|저도 같이 가야죠.", "E|R님.");
     }
 
     private void ResumeAfterLockdown()
@@ -783,8 +1017,13 @@ public sealed class ReportStageOne : MonoBehaviour
         endPanel.gameObject.SetActive(true);
         ReportUI.Label(endPanel, title, .15f, .54f, .85f, .72f, 70, Signal);
         ReportUI.Label(endPanel, description, .13f, .44f, .87f, .53f, 34, Paper);
-        if (!locked) ReportUI.Button(endPanel, "추격 다시 시작", .36f, .29f, .64f, .39f, Ink, Paper,
-            () => SceneManager.LoadScene("StageOne")).Select();
+        if (!locked) ReportUI.Button(endPanel, "다시 시작", .36f, .29f, .64f, .39f, Ink, Paper,
+            () =>
+            {
+                if (scenario == 2) power.Clear();
+                if (scenario == 3) arrival = new Vector2Int(21, 9);
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }).Select();
         var titleButton = ReportUI.Button(endPanel, "타이틀로", .36f, .17f, .64f, .26f, Ink, Paper,
             () => SceneManager.LoadScene("ReportTitle"));
         if (locked) titleButton.Select();
@@ -922,6 +1161,11 @@ public sealed class ReportStageOne : MonoBehaviour
             move.x += Axis(keys.dKey.isPressed || keys.rightArrowKey.isPressed, keys.aKey.isPressed || keys.leftArrowKey.isPressed);
             move.y += Axis(keys.wKey.isPressed || keys.upArrowKey.isPressed, keys.sKey.isPressed || keys.downArrowKey.isPressed);
         }
+        if (whiteoutRun)
+        {
+            UpdateSnow(move);
+            return;
+        }
         var motion = Vector2.ClampMagnitude(move, 1) * (phase == Phase.Chase ? 5.65f : 5.25f)
             * Mathf.Min(Time.deltaTime, .035f);
         var position = (Vector2)player.transform.position;
@@ -929,13 +1173,6 @@ public sealed class ReportStageOne : MonoBehaviour
         if (Walkable(step, .24f)) position = step;
         step = position + Vector2.up * motion.y;
         if (Walkable(step, .24f)) position = step;
-        if (scenario == 2 && loopStarted && !power.Contains("표식") && room == "복도" && position.x < 24)
-        {
-            loopPasses++;
-            position = MainBuildingPlan.World(new Vector2Int(33, 10));
-            Speak(null, loopPasses == 1 ? "R|시계가 멈췄다. 비상 안내등의 표시를 다시 보자."
-                : "R|또 정비실 앞이다. 멈춘 시계 옆의 안내등을 조사하자.");
-        }
         player.transform.position = position;
         Animate(player, playerFrames, motion, ref playerDirection);
         Follow(1 - Mathf.Exp(-9 * Time.deltaTime));
@@ -944,15 +1181,22 @@ public sealed class ReportStageOne : MonoBehaviour
             && ((Vector2)storageKey.transform.position - position).sqrMagnitude < .45f
             && storageKey.Collect(inventory))
         {
-            if (scenario == 2) power.Add("부품");
-            Speak(null, scenario == 2 ? "R|발전기에 맞는 교체 부품을 챙겼다."
-                : scenario == 1 ? "R|관제실 출입 카드를 챙겼다." : "R|관제실 보조 출입 열쇠를 찾았다.");
+            if (scenario == 4) research.Add("카드");
+            Speak(null, scenario == 4 ? "시스템|지하 출입 카드키 획득." : "R|관제실 보조 출입 열쇠를 찾았다.");
         }
 
         ShowObjective(position);
         FindSpot(position);
         if (dialogue == null && interact && nearest != null) nearest.Inspect();
         if (phase == Phase.Chase && dialogue == null) MoveEnemy(player.transform.position);
+        if (scenario != 2) return;
+        if (power.Contains("손전등"))
+        {
+            if (!flashlightMasks[playerDirection])
+                flashlightMasks[playerDirection] = CreateSightMask(new Color32(1, 6, 13, 255), FacingDirection());
+            vignette.texture = flashlightMasks[playerDirection];
+        }
+        if (dialogue == null && !choosing) UpdateStalkers(position);
     }
 
     private static int Axis(bool positive, bool negative) => (positive ? 1 : 0) - (negative ? 1 : 0);
@@ -1018,15 +1262,26 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private void ShowObjective(Vector2 position)
     {
+        if (scenario >= 4)
+        {
+            heading.text = "연구동 " + (scenario == 4 ? "1F" : "B1") + "  /  " + room;
+            objective.text = research.Contains("최종 기록") ? "지상으로 돌아가 구조 지점으로 이동"
+                : scenario == 4 ? "기록 001 · 과거 CCTV · 지하 출입 카드키 확인"
+                : !research.Contains("기록002") ? "제한 연구 구역에서 기록 002 확인"
+                : !research.Contains("기록003") ? "기록 003 확인" : "기록 보관실에서 최종 식별 기록 확인";
+            return;
+        }
         if (scenario >= 2)
         {
             heading.text = scenario == 2 ? "발전동 1F  /  " + room : "야외  /  화이트아웃";
             objective.text = scenario == 3 ? "안내등을 따라 발전동으로 이동"
-                : !power.Contains("부품") ? "정비실에서 교체 부품 찾기"
-                : !power.Contains("표식") ? "복도의 달라진 표식 확인"
+                : !power.Contains("점검") ? "발전기 상태 확인"
+                : !power.Contains("손전등") || !power.Contains("부품") ? "정비실에서 손전등과 교체 부품 찾기"
+                : !power.Contains("감시") ? "제어실에서 CCTV 확인"
+                : !power.Contains("배전") ? "배전실에서 비상 전력 연결"
                 : !power.Contains("발전기") ? "발전기실에서 부품 장착"
-                : !power.Contains("배전") ? "배전실에서 비상 회로 복구"
-                : "제어실에서 보조 전력 연결과 발전기 재가동";
+                : !power.Contains("복구") ? "제어실에서 주 발전기 재가동"
+                : !power.Contains("기록") ? "연구동 출입 기록 확인" : "발전동 출구로 이동";
             return;
         }
         heading.text = "본관동 1F  /  " + room;
@@ -1044,12 +1299,12 @@ public sealed class ReportStageOne : MonoBehaviour
                 break;
             case Phase.Verify:
                 objective.text = scenario == 1
-                    ? (inventory.keys == 0 ? "침실 D에서 출입 카드 챙기기" : $"기록실 명부 · 창고 지급표 · 관제실 출입 기록  {evidence.Count}/3")
+                    ? $"휴게실 생활 기록 · 기록실 인원 단말  {evidence.Count}/2"
                     : (inventory.keys == 0 ? "통신실 수신 기록 확인 · 창고에서 보조 열쇠 찾기"
                        : $"수신 기록과 관제실 상태 기록 확인  {evidence.Count}/2");
                 break;
             case Phase.Blackout:
-                objective.text = "방에서 나와 복도 확인";
+                objective.text = "통신실 전력 제어반 확인";
                 break;
             case Phase.Chase:
                 objective.color = new Color32(255, 160, 143, 255);
