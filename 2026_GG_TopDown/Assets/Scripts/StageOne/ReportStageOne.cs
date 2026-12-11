@@ -383,27 +383,28 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private static Texture2D CreateSightMask(Color32 tint, Vector2 facing, bool narrowBeam = false)
     {
-        const int size = 64;
+        const int size = 128;
+        const float center = (size - 1) / 2f;
+        bool directional = facing != Vector2.zero;
         var mask = new Texture2D(size, size, TextureFormat.RGBA32, false);
         mask.wrapMode = TextureWrapMode.Clamp;
+        mask.filterMode = FilterMode.Bilinear;
         var pixels = new Color32[size * size];
         for (int y = 0; y < size; y++)
         for (int x = 0; x < size; x++)
         {
-            float dx = (x - 31.5f) / 31.5f * 1.78f;
-            float dy = (y - 31.5f) / 31.5f;
-            var offset = new Vector2(dx, dy);
-            float distance = offset.magnitude;
-            float nearEdge = narrowBeam ? .12f : .46f;
-            float farEdge = narrowBeam ? .28f : .77f;
-            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(nearEdge, farEdge, distance));
-            if (facing != Vector2.zero)
+            var offset = new Vector2((x - center) / center * 1.78f, (y - center) / center);
+            float nearEdge = .46f;
+            float farEdge = .77f;
+            if (directional)
             {
-                float angle = Vector2.Dot(facing, offset.normalized);
-                float beam = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(narrowBeam ? .85f : .74f, narrowBeam ? .94f : .84f, angle));
-                float reach = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(narrowBeam ? .44f : .80f, narrowBeam ? .72f : 1.2f, distance));
-                strength *= 1 - beam * reach;
+                float alignment = Vector2.Dot(facing, offset.normalized);
+                // Stretch the same pool of light forward so the beam stays connected at its base.
+                float forward = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.1f, 1f, alignment));
+                farEdge = narrowBeam ? Mathf.Lerp(.24f, .76f, forward) : Mathf.Lerp(.65f, .97f, forward);
+                nearEdge = farEdge * .35f;
             }
+            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(nearEdge, farEdge, offset.magnitude));
             pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * (narrowBeam ? 255 : 252)));
         }
         mask.SetPixels32(pixels);
@@ -454,7 +455,7 @@ public sealed class ReportStageOne : MonoBehaviour
         AddSpot("감시실 CCTV", 70, 99, () =>
         {
             power.Add("감시");
-            vignette.color = Color.white;
+            vignette.color = new Color(1, 1, 1, .965f);
             PlayEffect("shutter");
             Speak(null, "CCTV 01|정비실 — A", "CCTV 02|배전실 — A",
                 "CCTV 03|감시실 앞에 네 사람이 서 있다.", "A|R님, 안에 계세요? 문 좀 열어 주세요.",
