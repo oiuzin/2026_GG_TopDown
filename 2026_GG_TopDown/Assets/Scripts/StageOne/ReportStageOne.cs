@@ -88,7 +88,8 @@ public sealed class ReportStageOne : MonoBehaviour
     private static Vector2Int? arrival;
     private static readonly HashSet<string> power = new HashSet<string>();
     private static readonly HashSet<string> research = new HashSet<string>();
-    private readonly List<(SpriteRenderer Actor, Sprite[][] Frames)> stalkers = new();
+    private static readonly float[] MutationVisualScales = { 1.2f, 1.4f, 1.6f, 1.8f };
+    private readonly List<(SpriteRenderer Actor, Sprite[][] Frames, Vector3 BaseScale)> stalkers = new();
     private readonly float[] mutationTime = new float[4];
     private readonly int[] mutationDirection = new int[4];
     private RawImage vignette;
@@ -426,7 +427,7 @@ public sealed class ReportStageOne : MonoBehaviour
             var frames = new Sprite[4][];
             for (int j = 0; j < frames.Length; j++)
                 frames[j] = ReportUI.Sheet($"Crew/{code}_Mutation_{j + 1:00}_96x96", 3, 4, 64);
-            stalkers.Add((actor, frames));
+            stalkers.Add((actor, frames, actor.transform.localScale));
         }
 
         AddSpot("발전기", 74, 49, () =>
@@ -472,7 +473,7 @@ public sealed class ReportStageOne : MonoBehaviour
         AddSpot("전력 제어 단말", 74, 97, () =>
         {
             power.Add("복구");
-            vignette.color = new Color(1, 1, 1, .28f);
+            vignette.color = new Color(1, 1, 1, .87f);
             PlayEffect("shutter");
             Speak(null, "시스템|주 발전기 재가동 완료. 내부 네트워크 연결 완료.",
                 "본부|전력 공급 정상화를 확인했습니다. 구조선 도착까지 현재 상태를 유지하십시오.");
@@ -498,7 +499,7 @@ public sealed class ReportStageOne : MonoBehaviour
         {
             if (i > 0 && !power.Contains("발전기")) continue;
             if (i == 3 && !power.Contains("복구")) continue;
-            var (actor, frames) = stalkers[i];
+            var (actor, frames, baseScale) = stalkers[i];
             Vector2 from = actor.transform.position;
             var delta = from - position;
             if (delta.sqrMagnitude > 225) continue;
@@ -509,6 +510,7 @@ public sealed class ReportStageOne : MonoBehaviour
             var target = MainBuildingPlan.World(NextCell(MainBuildingPlan.Cell(from), ClosestEnemyCell(position)));
             var next = Vector2.MoveTowards(from, target, (1.6f + phaseIndex * .72f) * Time.deltaTime);
             actor.transform.position = next;
+            actor.transform.localScale = baseScale * MutationVisualScales[phaseIndex];
             Animate(actor, frames[phaseIndex], next - from, ref mutationDirection[i]);
             if ((next - position).sqrMagnitude > .38f || !ClearPath(next, position, true)) continue;
             StartCoroutine(Scare("발전동에서 신호가 끊겼다.", frames[phaseIndex][0]));
@@ -1211,12 +1213,12 @@ public sealed class ReportStageOne : MonoBehaviour
         if (scenario != 2) return;
         if (power.Contains("손전등"))
         {
-            bool blackoutActive = power.Contains("감시") && !power.Contains("복구");
-            int maskIndex = playerDirection + (blackoutActive ? 4 : 0);
+            bool narrowVisibility = power.Contains("감시");
+            int maskIndex = playerDirection + (narrowVisibility ? 4 : 0);
             if (!flashlightMasks[maskIndex])
                 flashlightMasks[maskIndex] = CreateSightMask(
-                    blackoutActive ? new Color32(0, 0, 0, 255) : new Color32(1, 6, 13, 255),
-                    FacingDirection(), blackoutActive);
+                    narrowVisibility ? new Color32(0, 0, 0, 255) : new Color32(1, 6, 13, 255),
+                    FacingDirection(), narrowVisibility);
             vignette.texture = flashlightMasks[maskIndex];
         }
         if (dialogue == null && !choosing) UpdateStalkers(position);
