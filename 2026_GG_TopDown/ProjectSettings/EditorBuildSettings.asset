@@ -6,41 +6,35 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/ReportTitle.unity
-    guid: 6bdabf6de53f4945adc8f481c29bdcbe
+    path: Assets/Scenes/Title.unity
+    guid: 879b62f9707354543ba115f4ddf2436d
   - enabled: 1
-    path: Assets/Scenes/ReportPrologue.unity
-    guid: 6a9a6aa4dd8e491f9a9b6f42221d4d23
+    path: Assets/Scenes/Prologue.unity
+    guid: 818737201de58fb4689ac1a8ed24d5b9
   - enabled: 1
-    path: Assets/Scenes/StageOne.unity
-    guid: 46a133d9ad8c8ee48a3ac4d443f9cf55
+    path: Assets/Scenes/Stage1.unity
+    guid: 3c6da4bc8c2f4eb7a480cfe69528f8bd
   - enabled: 1
-    path: Assets/Scenes/ArcticMaps/Stage2_PowerMap.unity
-    guid: 5718210f82d34d8a9c6beeced5d8252f
+    path: Assets/Scenes/Stage2.unity
+    guid: 515f126d73455424cbc3bb36ae62fd5b
   - enabled: 1
-    path: Assets/Scenes/ArcticMaps/Stage3_ResearchMap.unity
-    guid: 9df09f7467fa4a79a436d34441ec549b
+    path: Assets/Scenes/Stage3.unity
+    guid: 3253c30a55fb47179a2a1da4d4cd415c
   - enabled: 1
-    path: Assets/Scenes/ArcticMaps/Stage3_BasementMap.unity
-    guid: c8e7de853eda48408b79352727cb63c4
+    path: Assets/Scenes/Stage3_B1.unity
+    guid: cf17ad4dfdc84ae6ba2fba9dd42fa844
   - enabled: 1
-    path: Assets/Scenes/ArcticMaps/ArcticOutdoorMap.unity
-    guid: 09e55255d7ae41e0b62604ae670ee09e
+    path: Assets/Scenes/Whiteout.unity
+    guid: c2703752f13344c8865bd0e447c63427
   - enabled: 1
     path: Assets/Scenes/EndingA.unity
     guid: 527f2af63cf846bd8008761871ba1b3e
   - enabled: 1
     path: Assets/Scenes/EndingB.unity
     guid: 87e20f96226d43818894caa88397e51b
-  - enabled: 1
-    path: Assets/Scenes/Prologue.unity
-    guid: 818737201de58fb4689ac1a8ed24d5b9
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/OR.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
-  - enabled: 1
-    path: Assets/Scenes/Prototype/StageOnePrototype.unity
-    guid: f31f2f2f682d48dc9794f70311241994
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

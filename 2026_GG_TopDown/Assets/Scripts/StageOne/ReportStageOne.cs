@@ -50,10 +50,14 @@ public sealed class ReportStageOne : MonoBehaviour
     private AudioSource effects;
     [SerializeField] private SpriteRenderer scenePlayer, sceneEnemy;
     [SerializeField] private SpriteRenderer sceneD, sceneA, sceneT, sceneE, sceneC;
+    [SerializeField] private Transform authoredNpcs, authoredItems, authoredEnemies, authoredInvestigations;
+    [SerializeField] private RectTransform authoredCanvas;
     private SpriteRenderer player, enemy;
     private Sprite[] playerFrames, enemyFrames, morphFrames;
     [SerializeField] private Camera view;
     private Spot nearest;
+    private Spot nearbyInvestigation;
+    private Image interactionIcon;
     private Vector2 enemySpawn, enemyTarget;
     private int playerDirection, enemyDirection;
     private float enemyGrace, lungeCooldown, lungeWindup, lungeRemaining;
@@ -74,6 +78,8 @@ public sealed class ReportStageOne : MonoBehaviour
     {
         public string label, scene;
         public Vector2Int point, destination;
+        public Transform anchor;
+        public Door door;
     }
 
     [SerializeField] private int scenario;
@@ -82,9 +88,15 @@ public sealed class ReportStageOne : MonoBehaviour
     [SerializeField] private Sprite pickupSprite;
     [SerializeField] private Passage[] passages;
     private static Vector2Int? arrival;
+    private const string FinalResearchRecord = "최종 기록";
+    private const int PowerCheckpoint = 3;
+    private const int ResearchCheckpoint = 4;
+    private const int WhiteoutCheckpoint = 5;
+    private static readonly Vector2Int RescueRouteEntry = new Vector2Int(21, 9);
     private static readonly HashSet<string> power = new HashSet<string>();
     private static readonly HashSet<string> research = new HashSet<string>();
-    private readonly List<(SpriteRenderer Actor, Sprite[][] Frames)> stalkers = new();
+    private static readonly float[] MutationVisualScales = { 1.2f, 1.4f, 1.6f, 1.8f };
+    private readonly List<(SpriteRenderer Actor, Sprite[][] Frames, Vector3 BaseScale)> stalkers = new();
     private readonly float[] mutationTime = new float[4];
     private readonly int[] mutationDirection = new int[4];
     private RawImage vignette;
@@ -102,13 +114,47 @@ public sealed class ReportStageOne : MonoBehaviour
         arrival = null;
     }
 
+    internal static void ResumeSavedRun()
+    {
+        arrival = null;
+        power.Clear();
+        research.Clear();
+        string scene;
+        switch (PlayerPrefs.GetInt(CheckpointKey))
+        {
+            case PowerCheckpoint:
+                scene = "Stage2";
+                break;
+            case ResearchCheckpoint:
+                scene = "Stage3";
+                break;
+            case WhiteoutCheckpoint:
+                research.Add(FinalResearchRecord);
+                arrival = RescueRouteEntry;
+                scene = "Whiteout";
+                break;
+            default:
+                scene = "Stage1";
+                break;
+        }
+        SceneManager.LoadScene(scene);
+    }
+
+    private static void SaveCheckpoint(int checkpoint)
+    {
+        PlayerPrefs.SetInt(CheckpointKey, checkpoint);
+        PlayerPrefs.Save();
+    }
+
     private sealed class Spot
     {
-        public Vector2 Position;
+        public Vector2 Point;
+        public SpriteRenderer Target;
+        public bool ShowInvestigationMarker;
+        public Vector2 Position => Target ? (Vector2)Target.transform.position : Point;
         public string Name;
         public Action Inspect;
         public Func<bool> Available;
-        public SpriteRenderer Marker;
     }
 
     private void Start()
@@ -124,14 +170,17 @@ public sealed class ReportStageOne : MonoBehaviour
         morphFrames = ReportUI.Sheet("Crew/morph", 4, 2, 60);
         LoadPortrait("R");
         player = scenePlayer ? scenePlayer : RendererAt("R", playerFrames[0], Entry, 5);
-        inventory = player.gameObject.AddComponent<Inventory>();
-        health = player.gameObject.AddComponent<PlayerHealth>();
+        if (!player.TryGetComponent(out inventory)) inventory = player.gameObject.AddComponent<Inventory>();
+        if (!player.TryGetComponent(out health)) health = player.gameObject.AddComponent<PlayerHealth>();
         menuChoices = gameObject.AddComponent<Talk>();
         menuChoices.onChoice1 = new UnityEvent();
         menuChoices.onChoice2 = new UnityEvent();
-        enemy = sceneEnemy ? sceneEnemy : RendererAt("E 변이체", enemyFrames[0], EnemyEntry, 5);
-        enemySpawn = enemy.transform.position;
-        enemy.enabled = false;
+        if (scenario <= 1)
+        {
+            enemy = sceneEnemy ? sceneEnemy : RendererAt("E 변이체", enemyFrames[0], EnemyEntry, 5);
+            enemySpawn = enemy.transform.position;
+            enemy.enabled = false;
+        }
         if (scenario == 0) SetupInteractions();
         else
         {
@@ -144,9 +193,10 @@ public sealed class ReportStageOne : MonoBehaviour
 
         Follow(1);
 
-        if (scenario <= 1 && PlayerPrefs.HasKey(CheckpointKey))
+        int checkpoint = PlayerPrefs.GetInt(CheckpointKey);
+        if (scenario <= 1 && (checkpoint == 1 || checkpoint == 2))
         {
-            if (scenario == 1 && PlayerPrefs.GetInt(CheckpointKey) == 2)
+            if (scenario == 1 && checkpoint == 2)
                 ResumeAfterLockdown();
             else
                 BeginChase();
@@ -158,13 +208,13 @@ public sealed class ReportStageOne : MonoBehaviour
                 ? new Vector2Int(19, 4) : arrival ?? mapSpawn);
         arrival = null;
         room = scenario == 1 ? "침실 D" : "복도";
-        if (scenario == 3 && research.Contains("최종 기록")) BeginSnow();
+        if (scenario == 3 && research.Contains(FinalResearchRecord)) BeginSnow();
         Follow(1);
         ShowObjective(player.transform.position);
         if (scenario == 1)
         {
             room = "식당";
-            player.transform.position = MainBuildingPlan.World(new Vector2Int(8, 146));
+            if (!scenePlayer) player.transform.position = MainBuildingPlan.World(new Vector2Int(8, 146));
             Follow(1);
             OpenLounge();
         }
@@ -178,6 +228,9 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private SpriteRenderer RendererAt(string name, Sprite sprite, Vector2Int cell, int order)
     {
+        Transform group = order switch { 3 => authoredItems, 4 => authoredEnemies, 5 => authoredNpcs, _ => null };
+        Transform authored = group ? group.Find(name) : null;
+        if (authored && authored.TryGetComponent(out SpriteRenderer existing)) return existing;
         var item = new GameObject(name, typeof(SpriteRenderer));
         item.transform.SetParent(transform, false);
         item.transform.position = MainBuildingPlan.World(cell);
@@ -239,8 +292,9 @@ public sealed class ReportStageOne : MonoBehaviour
             bool external = !string.IsNullOrEmpty(passage.scene);
             string destination = passage.label.EndsWith(" 들어가기", StringComparison.Ordinal)
                 ? passage.label.Substring(0, passage.label.Length - " 들어가기".Length) : "복도";
-            Door door = external ? null : MakeDoor(passage.label, passage.destination);
-            AddSpot(passage.label, passage.point.x, passage.point.y, () =>
+            Door door = external ? null : passage.door ? passage.door : MakeDoor(passage.label, passage.destination);
+            Vector2 position = passage.anchor ? (Vector2)passage.anchor.position : MainBuildingPlan.World(passage.point);
+            AddSpot(passage.label, position, () =>
             {
                 if (external)
                 {
@@ -249,13 +303,13 @@ public sealed class ReportStageOne : MonoBehaviour
                         Speak(null, "R|발전기를 재가동하고 내부 네트워크 기록을 확인해야 한다.");
                         return;
                     }
-                    if (scenario == 4 && passage.scene == "Stage3_BasementMap" &&
+                    if (scenario == 4 && passage.scene == "Stage3_B1" &&
                         (!research.Contains("기록001") || !research.Contains("CCTV") || !research.Contains("카드")))
                     {
                         Speak(null, "시스템|지하 출입 권한이 필요합니다. 기록, CCTV와 출입 카드를 확인하십시오.");
                         return;
                     }
-                    if (scenario == 4 && passage.scene == "ArcticOutdoorMap" && !research.Contains("최종 기록"))
+                    if (scenario == 4 && passage.scene == "Whiteout" && !research.Contains(FinalResearchRecord))
                     {
                         Speak(null, "R|아직 지하 기록을 확인하지 않았다.");
                         return;
@@ -265,6 +319,8 @@ public sealed class ReportStageOne : MonoBehaviour
                         StartCoroutine(CollapseOutside());
                         return;
                     }
+                    if (scenario == 2 && passage.scene == "Stage3") SaveCheckpoint(ResearchCheckpoint);
+                    if (scenario == 4 && passage.scene == "Whiteout") SaveCheckpoint(WhiteoutCheckpoint);
                     arrival = passage.destination;
                     SceneManager.LoadScene(passage.scene);
                     return;
@@ -313,6 +369,8 @@ public sealed class ReportStageOne : MonoBehaviour
         for (int i = 0; i < members.Length; i++)
         {
             var body = RendererAt(members[i] + " 대원", crew[i < 2 ? i : i == 2 ? 4 : 2].sprite, positions[i], 4);
+            body.transform.position += new Vector3(i % 2 == 0 ? -.22f : .22f, i % 2 == 0 ? -.22f : .22f);
+            body.transform.localScale *= .88f;
             body.transform.localRotation = Quaternion.Euler(0, 0, 80 - i * 5);
             body.color = new Color(.52f, .45f, .48f);
             body.enabled = false;
@@ -338,9 +396,8 @@ public sealed class ReportStageOne : MonoBehaviour
         cutscene = true;
         blackout.color = Color.black;
         yield return new WaitForSeconds(1.25f);
-        PlayerPrefs.DeleteKey(CheckpointKey);
-        PlayerPrefs.Save();
-        SceneManager.LoadScene("Stage2_PowerMap");
+        SaveCheckpoint(PowerCheckpoint);
+        SceneManager.LoadScene("Stage2");
     }
 
     private void SetupWhiteout()
@@ -369,26 +426,31 @@ public sealed class ReportStageOne : MonoBehaviour
         haze.texture = CreateSightMask(tint, Vector2.zero);
     }
 
-    private static Texture2D CreateSightMask(Color32 tint, Vector2 facing)
+    private static Texture2D CreateSightMask(Color32 tint, Vector2 facing, bool narrowBeam = false)
     {
-        const int size = 64;
+        const int size = 128;
+        const float center = (size - 1) / 2f;
+        bool directional = facing != Vector2.zero;
         var mask = new Texture2D(size, size, TextureFormat.RGBA32, false);
         mask.wrapMode = TextureWrapMode.Clamp;
+        mask.filterMode = FilterMode.Bilinear;
         var pixels = new Color32[size * size];
         for (int y = 0; y < size; y++)
         for (int x = 0; x < size; x++)
         {
-            float dx = (x - 31.5f) / 31.5f * 1.78f;
-            float dy = (y - 31.5f) / 31.5f;
-            var offset = new Vector2(dx, dy);
-            float distance = offset.magnitude;
-            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.46f, .77f, distance));
-            if (facing != Vector2.zero)
+            var offset = new Vector2((x - center) / center * 1.78f, (y - center) / center);
+            float nearEdge = .46f;
+            float farEdge = .77f;
+            if (directional)
             {
-                float beam = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.74f, .84f, Vector2.Dot(facing, offset.normalized)));
-                strength *= 1 - beam * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.80f, 1.2f, distance)));
+                float alignment = Vector2.Dot(facing, offset.normalized);
+                // Stretch the same pool of light forward so the beam stays connected at its base.
+                float forward = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.1f, 1f, alignment));
+                farEdge = narrowBeam ? Mathf.Lerp(.24f, .76f, forward) : Mathf.Lerp(.65f, .97f, forward);
+                nearEdge = farEdge * .35f;
             }
-            pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * 252));
+            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(nearEdge, farEdge, offset.magnitude));
+            pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * (narrowBeam ? 255 : 252)));
         }
         mask.SetPixels32(pixels);
         mask.Apply(false, true);
@@ -398,7 +460,7 @@ public sealed class ReportStageOne : MonoBehaviour
     private void SetupPowerStory()
     {
         SetVignette(.72f, new Color32(1, 6, 13, 255));
-        flashlightMasks = new Texture2D[4];
+        flashlightMasks = new Texture2D[8];
         var torch = RendererAt("손전등", ReportUI.Asset("Main/flashlight", 32), new Vector2Int(145, 49), 3);
         var fuse = RendererAt("교체 부품", ReportUI.Asset("Main/fuse", 32), new Vector2Int(144, 48), 3);
         Vector2Int[] locations = { new(68,98), new(144,48), new(10,15), new(73,49) };
@@ -411,7 +473,7 @@ public sealed class ReportStageOne : MonoBehaviour
             var frames = new Sprite[4][];
             for (int j = 0; j < frames.Length; j++)
                 frames[j] = ReportUI.Sheet($"Crew/{code}_Mutation_{j + 1:00}_96x96", 3, 4, 64);
-            stalkers.Add((actor, frames));
+            stalkers.Add((actor, frames, actor.transform.localScale));
         }
 
         AddSpot("발전기", 74, 49, () =>
@@ -438,7 +500,7 @@ public sealed class ReportStageOne : MonoBehaviour
         AddSpot("감시실 CCTV", 70, 99, () =>
         {
             power.Add("감시");
-            vignette.color = Color.white;
+            vignette.color = new Color(1, 1, 1, .965f);
             PlayEffect("shutter");
             Speak(null, "CCTV 01|정비실 — A", "CCTV 02|배전실 — A",
                 "CCTV 03|감시실 앞에 네 사람이 서 있다.", "A|R님, 안에 계세요? 문 좀 열어 주세요.",
@@ -457,7 +519,7 @@ public sealed class ReportStageOne : MonoBehaviour
         AddSpot("전력 제어 단말", 74, 97, () =>
         {
             power.Add("복구");
-            vignette.color = new Color(1, 1, 1, .28f);
+            vignette.color = new Color(1, 1, 1, .87f);
             PlayEffect("shutter");
             Speak(null, "시스템|주 발전기 재가동 완료. 내부 네트워크 연결 완료.",
                 "본부|전력 공급 정상화를 확인했습니다. 구조선 도착까지 현재 상태를 유지하십시오.");
@@ -483,17 +545,18 @@ public sealed class ReportStageOne : MonoBehaviour
         {
             if (i > 0 && !power.Contains("발전기")) continue;
             if (i == 3 && !power.Contains("복구")) continue;
-            var (actor, frames) = stalkers[i];
+            var (actor, frames, baseScale) = stalkers[i];
             Vector2 from = actor.transform.position;
             var delta = from - position;
             if (delta.sqrMagnitude > 225) continue;
-            if (delta.sqrMagnitude < 36 && Vector2.Dot(facing, delta.normalized) >= .79f
+            if (delta.sqrMagnitude < 16 && Vector2.Dot(facing, delta.normalized) >= .85f
                 && ClearPath(position, from, true)) continue;
             mutationTime[i] += Time.deltaTime;
             int phaseIndex = mutationTime[i] < 3 ? 0 : mutationTime[i] < 7 ? 1 : mutationTime[i] < 12 ? 2 : 3;
             var target = MainBuildingPlan.World(NextCell(MainBuildingPlan.Cell(from), ClosestEnemyCell(position)));
             var next = Vector2.MoveTowards(from, target, (1.6f + phaseIndex * .72f) * Time.deltaTime);
             actor.transform.position = next;
+            actor.transform.localScale = baseScale * MutationVisualScales[phaseIndex];
             Animate(actor, frames[phaseIndex], next - from, ref mutationDirection[i]);
             if ((next - position).sqrMagnitude > .38f || !ClearPath(next, position, true)) continue;
             StartCoroutine(Scare("발전동에서 신호가 끊겼다.", frames[phaseIndex][0]));
@@ -543,12 +606,12 @@ public sealed class ReportStageOne : MonoBehaviour
         }, () => research.Contains("기록002"));
         AddSpot("최종 식별 기록", 14, 99, () =>
         {
-            research.Add("최종 기록");
+            research.Add(FinalResearchRecord);
             Speak(null, "최종 기록|R / E / D / A / C / T — 식별 불가.",
                 "R|내가 인간이라는 증거가 있나?",
                 "R|내가 기억하는 것들이 전부 내 기억이라는 증거는?",
                 "본부|현장 탐사대, 응답 바랍니다. 구조선이 기지 인근에 도착했습니다. 지정된 구조 지점으로 이동하십시오.");
-        }, () => research.Contains("기록003") && !research.Contains("최종 기록"));
+        }, () => research.Contains("기록003") && !research.Contains(FinalResearchRecord));
     }
 
     private void BeginSnow()
@@ -581,7 +644,11 @@ public sealed class ReportStageOne : MonoBehaviour
             StartCoroutine(Scare("설원에서 신호가 끊겼다.", ReportUI.Sheet("Crew/W_Grab_96x96", 3, 4, 64)[0]));
             return;
         }
-        if (move.y <= .1f) return;
+        if (move.y <= .1f)
+        {
+            Animate(player, playerFrames, Vector2.zero, ref playerDirection);
+            return;
+        }
         snowDistance += Time.deltaTime * 4;
         player.transform.position += Vector3.up * (Time.deltaTime * 1.05f);
         Animate(player, playerFrames, Vector2.up, ref playerDirection);
@@ -589,10 +656,16 @@ public sealed class ReportStageOne : MonoBehaviour
         if (snowDistance < 13f) return;
         cutscene = true;
         Speak(() => OpenChoices("R", "돌아가도 되는 걸까. 내가 그들과 같은 존재라면?",
-            "구조선에 탑승", () => SceneManager.LoadScene("EndingA"),
-            "기지에 남기", () => SceneManager.LoadScene("EndingB")),
+            "구조선에 탑승", () => FinishRescue("EndingA"),
+            "기지에 남기", () => FinishRescue("EndingB")),
             "본부|생존 대원, 응답 바랍니다. 구조 지점에 도착하셨습니까?",
             "R|…네.", "본부|확인했습니다. 구조선에 탑승하십시오.");
+    }
+
+    private static void FinishRescue(string ending)
+    {
+        ResetRun();
+        SceneManager.LoadScene(ending);
     }
 
     private IEnumerator Scare(string description, Sprite art)
@@ -627,9 +700,9 @@ public sealed class ReportStageOne : MonoBehaviour
                 return;
             }
             if (name == "휴게실" && !loungeOpened) OpenLounge();
-        }, () => phase != Phase.Chase || name == "관제실");
+        }, () => phase != Phase.Chase || name == "관제실", showInvestigationMarker: false);
         AddSpot("복도로 나가기", threshold.x, threshold.y, () => Travel(leave, "복도"),
-            () => phase != Phase.Chase);
+            () => phase != Phase.Chase, showInvestigationMarker: false);
     }
 
     private Door MakeDoor(string name, Vector2Int destination)
@@ -665,7 +738,7 @@ public sealed class ReportStageOne : MonoBehaviour
         {
             Vector3 ePosition = crew[3].transform.position;
             Vector3 cPosition = crew[4].transform.position;
-            crew[3].transform.position = MainBuildingPlan.World(new Vector2Int(7, 146));
+            crew[3].transform.position = MainBuildingPlan.World(new Vector2Int(7, 147));
             crew[4].transform.position = MainBuildingPlan.World(new Vector2Int(10, 147));
             Speak(() =>
             {
@@ -735,8 +808,9 @@ public sealed class ReportStageOne : MonoBehaviour
             member = RendererAt(code, frame, new Vector2Int(x, y), 5);
         }
         crew.Add(member);
-        var talk = member.gameObject.AddComponent<Talk>();
-        talk.lines = new[]
+        if (!member.TryGetComponent(out Talk talk))
+            talk = member.gameObject.AddComponent<Talk>();
+        if (talk.lines == null || talk.lines.Length == 0) talk.lines = new[]
         {
             new DialogueLine { speaker = code, text = first },
             new DialogueLine { speaker = code, text = second }
@@ -744,7 +818,7 @@ public sealed class ReportStageOne : MonoBehaviour
         AddSpot(code + " 대화", member.transform.position, () =>
         {
             bool firstTalk = conversations.Add(code);
-            if (firstTalk && phase != Phase.Verify) Speak(null, talk.lines);
+            if (firstTalk) Speak(null, talk.lines);
             else Speak(null, code + "|" + (phase == Phase.Verify ? code switch
             {
                 "C" => "여기 있는 기록부터 대조해. 숫자가 어디서 달라졌는지 확인하자.",
@@ -753,7 +827,7 @@ public sealed class ReportStageOne : MonoBehaviour
                 "A" => "무전 끝나고도 잡음이 좀 오래 남았어요. 듣고 있었던 것처럼요.",
                 _ => "사진은 분명 우리가 찍은 건데. 그날 뭐 했는지는 잘 안 떠오르네."
             } : second));
-        }, () => phase <= Phase.Verify);
+        }, () => phase <= Phase.Verify && member.enabled, member);
     }
 
     private void Inspect(string name, int x, int y, string first, string revised = null,
@@ -775,21 +849,19 @@ public sealed class ReportStageOne : MonoBehaviour
         }, () => phase <= Phase.Verify);
     }
 
-    private void AddSpot(string name, int x, int y, Action action, Func<bool> available)
+    private void AddSpot(string name, int x, int y, Action action, Func<bool> available,
+        bool showInvestigationMarker = true)
     {
-        AddSpot(name, MainBuildingPlan.World(new Vector2Int(x, y)), action, available);
+        Transform anchor = authoredInvestigations ? authoredInvestigations.Find(name) : null;
+        AddSpot(name, anchor ? (Vector2)anchor.position : MainBuildingPlan.World(new Vector2Int(x, y)),
+            action, available, showInvestigationMarker: showInvestigationMarker);
     }
 
-    private void AddSpot(string name, Vector2 position, Action action, Func<bool> available)
+    private void AddSpot(string name, Vector2 position, Action action, Func<bool> available,
+        SpriteRenderer target = null, bool showInvestigationMarker = false)
     {
-        var marker = RendererAt(name + " 표시", null, MainBuildingPlan.Cell(position), 8);
-        marker.sprite = ReportUI.Asset("Main/hazard_stripe", 96);
-        marker.color = Signal;
-        marker.transform.localScale = new Vector3(1.15f, .45f, 1);
-        marker.transform.position = (Vector3)position + Vector3.up * .88f;
-        marker.enabled = false;
-        spots.Add(new Spot { Position = position,
-            Name = name, Inspect = action, Available = available, Marker = marker });
+        spots.Add(new Spot { Point = position, Target = target, ShowInvestigationMarker = showInvestigationMarker,
+            Name = name, Inspect = action, Available = available });
     }
 
     private void Radio()
@@ -1021,18 +1093,19 @@ public sealed class ReportStageOne : MonoBehaviour
             () =>
             {
                 if (scenario == 2) power.Clear();
-                if (scenario == 3) arrival = new Vector2Int(21, 9);
+                if (scenario == 3) arrival = RescueRouteEntry;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }).Select();
         var titleButton = ReportUI.Button(endPanel, "타이틀로", .36f, .17f, .64f, .26f, Ink, Paper,
-            () => SceneManager.LoadScene("ReportTitle"));
+            () => SceneManager.LoadScene("Title"));
         if (locked) titleButton.Select();
     }
 
     private void BuildInterface()
     {
-        new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
-        var root = new ReportUI(transform, interfaceFont).Root;
+        if (!EventSystem.current)
+            new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        var root = new ReportUI(transform, interfaceFont, authoredCanvas).Root;
         blackout = ReportUI.Image(root, "Emergency light", 0, 0, 1, 1, Color.clear);
         hud = ReportUI.Place(root, "HUD", 0, 0, 1, 1);
         var header = ReportUI.Image(hud, "Objective background", .025f, .833f, .48f, .971f, Ink);
@@ -1042,6 +1115,10 @@ public sealed class ReportStageOne : MonoBehaviour
         var shadow = hint.gameObject.AddComponent<Outline>();
         shadow.effectColor = Ink;
         shadow.effectDistance = new Vector2(2, -2);
+
+        interactionIcon = ReportUI.Image(hud, "상호작용 대상", 0, 0, 0, 0, Color.white,
+            ReportUI.Asset("Main/interaction-arrow"));
+        interactionIcon.enabled = false;
 
         panel = ReportUI.Image(root, "Dialogue", .065f, .048f, .935f, .288f, Ink).rectTransform;
         var portraitFrame = ReportUI.Image(panel, "Portrait frame", .026f, .12f, .152f, .88f,
@@ -1169,12 +1246,13 @@ public sealed class ReportStageOne : MonoBehaviour
         var motion = Vector2.ClampMagnitude(move, 1) * (phase == Phase.Chase ? 5.65f : 5.25f)
             * Mathf.Min(Time.deltaTime, .035f);
         var position = (Vector2)player.transform.position;
+        Vector2 before = position;
         var step = position + Vector2.right * motion.x;
-        if (Walkable(step, .24f)) position = step;
+        if (Walkable(step, .24f) && CanPassCrew(position, step)) position = step;
         step = position + Vector2.up * motion.y;
-        if (Walkable(step, .24f)) position = step;
+        if (Walkable(step, .24f) && CanPassCrew(position, step)) position = step;
         player.transform.position = position;
-        Animate(player, playerFrames, motion, ref playerDirection);
+        Animate(player, playerFrames, position - before, ref playerDirection);
         Follow(1 - Mathf.Exp(-9 * Time.deltaTime));
 
         if (storageKey && storageKey.gameObject.activeSelf
@@ -1192,9 +1270,13 @@ public sealed class ReportStageOne : MonoBehaviour
         if (scenario != 2) return;
         if (power.Contains("손전등"))
         {
-            if (!flashlightMasks[playerDirection])
-                flashlightMasks[playerDirection] = CreateSightMask(new Color32(1, 6, 13, 255), FacingDirection());
-            vignette.texture = flashlightMasks[playerDirection];
+            bool narrowVisibility = power.Contains("감시");
+            int maskIndex = playerDirection + (narrowVisibility ? 4 : 0);
+            if (!flashlightMasks[maskIndex])
+                flashlightMasks[maskIndex] = CreateSightMask(
+                    narrowVisibility ? new Color32(0, 0, 0, 255) : new Color32(1, 6, 13, 255),
+                    FacingDirection(), narrowVisibility);
+            vignette.texture = flashlightMasks[maskIndex];
         }
         if (dialogue == null && !choosing) UpdateStalkers(position);
     }
@@ -1231,21 +1313,63 @@ public sealed class ReportStageOne : MonoBehaviour
     private void FindSpot(Vector2 position)
     {
         nearest = null;
+        nearbyInvestigation = null;
         float best = 2.2f;
+        float bestInvestigation = 9f;
         foreach (Spot spot in spots)
         {
-            bool available = spot.Available();
             float distance = (position - spot.Position).sqrMagnitude;
-            if (available && distance < best && ClearPath(position, spot.Position))
+            bool inReach = distance < best;
+            bool canMark = spot.ShowInvestigationMarker && distance < bestInvestigation;
+            if ((!inReach && !canMark) || !spot.Available() || !ClearPath(position, spot.Position))
+                continue;
+
+            if (inReach)
             {
                 nearest = spot;
                 best = distance;
             }
+            if (canMark)
+            {
+                nearbyInvestigation = spot;
+                bestInvestigation = distance;
+            }
         }
 
         hint.text = nearest != null ? $"[E]  {nearest.Name}" : "WASD / 방향키 이동   ·   E 상호작용";
-        foreach (Spot spot in spots)
-            spot.Marker.enabled = spot == nearest;
+    }
+
+    private bool CanPassCrew(Vector2 current, Vector2 next)
+    {
+        foreach (SpriteRenderer member in crew)
+        {
+            if (!member || !member.enabled || !member.gameObject.activeInHierarchy) continue;
+            Vector2 origin = member.transform.position;
+            var scale = new Vector2(1 / .58f, 1 / .90f);
+            float nextDistance = Vector2.Scale(next - origin, scale).sqrMagnitude;
+            if (nextDistance < 1 && nextDistance < Vector2.Scale(current - origin, scale).sqrMagnitude)
+                return false;
+        }
+        return true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!interactionIcon) return;
+        interactionIcon.enabled = false;
+        if (nearbyInvestigation == null || dialogue != null || choosing || cutscene || whiteoutRun
+            || phase == Phase.Finished || !nearbyInvestigation.Available()) return;
+
+        Vector3 target = nearbyInvestigation.Position + Vector2.up * .50f;
+        Vector3 viewport = view.WorldToViewportPoint(target);
+        if (viewport.z <= 0 || viewport.x <= 0 || viewport.x >= 1 || viewport.y <= 0 || viewport.y >= 1)
+            return;
+
+        RectTransform rect = interactionIcon.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(viewport.x, viewport.y);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(26, 18);
+        interactionIcon.enabled = true;
     }
 
     private bool ClearPath(Vector2 start, Vector2 destination, bool includeFurniture = false)
@@ -1265,8 +1389,10 @@ public sealed class ReportStageOne : MonoBehaviour
         if (scenario >= 4)
         {
             heading.text = "연구동 " + (scenario == 4 ? "1F" : "B1") + "  /  " + room;
-            objective.text = research.Contains("최종 기록") ? "지상으로 돌아가 구조 지점으로 이동"
-                : scenario == 4 ? "기록 001 · 과거 CCTV · 지하 출입 카드키 확인"
+            objective.text = research.Contains(FinalResearchRecord) ? "지상으로 돌아가 구조 지점으로 이동"
+                : scenario == 4 ? !research.Contains("기록001") ? "기록 001 확인"
+                    : !research.Contains("CCTV") ? "과거 CCTV 확인"
+                    : !research.Contains("카드") ? "지하 출입 카드키 찾기" : "B1로 내려가기"
                 : !research.Contains("기록002") ? "제한 연구 구역에서 기록 002 확인"
                 : !research.Contains("기록003") ? "기록 003 확인" : "기록 보관실에서 최종 식별 기록 확인";
             return;

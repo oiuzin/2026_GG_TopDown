@@ -12,7 +12,7 @@ public sealed class ReportTitle : MonoBehaviour
     private void Start()
     {
         AudioListener.volume = PlayerPrefs.GetFloat("ReportVolume", 1);
-        editorPreview.enabled = false;
+        if (editorPreview) editorPreview.enabled = false;
         var events = new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
         var screen = new ReportUI(transform, interfaceFont).Root;
         var ink = new Color32(8, 30, 39, 255);
@@ -29,7 +29,7 @@ public sealed class ReportTitle : MonoBehaviour
         var start = ReportUI.Button(menu.transform, "▶ 새 게임", .411f, .36f, .589f, .416f, paper, ink,
             () => { ReportStageOne.ResetRun(); transition.StartNewGame(); });
         var resume = ReportUI.Button(menu.transform, "이어하기", .411f, .30f, .589f, .356f, paper, ink,
-            transition.StartNewGame);
+            ReportStageOne.ResumeSavedRun);
         resume.interactable = PlayerPrefs.HasKey(ReportStageOne.CheckpointKey);
         if (!resume.interactable) resume.GetComponentInChildren<Text>().color = new Color32(70, 98, 105, 255);
         var settings = ReportUI.Place(screen, "Settings", 0, 0, 1, 1);
@@ -52,7 +52,7 @@ public sealed class ReportTitle : MonoBehaviour
         });
         settings.gameObject.SetActive(false);
         var blackout = ReportUI.Image(screen, "Blackout", 0, 0, 1, 1, Color.clear);
-        transition.Configure(logo, red, menu, blackout, "ReportPrologue");
+        transition.Configure(logo, red, menu, blackout, "Prologue");
         events.GetComponent<EventSystem>().SetSelectedGameObject(start.gameObject);
     }
 
