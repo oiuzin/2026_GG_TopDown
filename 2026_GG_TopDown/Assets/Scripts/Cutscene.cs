@@ -18,12 +18,33 @@ public class Cutscene : MonoBehaviour
     }
     void Update()
     {
-        if (Keyboard.current.eKey.wasPressedThisFrame)
+        var keyboard = Keyboard.current;
+        if (keyboard == null || (!keyboard.eKey.wasPressedThisFrame
+            && !keyboard.enterKey.wasPressedThisFrame)) return;
+
+        if (index + 1 < lines.Length)
         {
-            index += 1;
-            if (index < lines.Length) { Show(); }
-            else { SceneManager.LoadScene(nextScene); }
+            index++;
+            Show();
+            return;
         }
+
+        if (Application.CanStreamedLevelBeLoaded(nextScene))
+        {
+            SceneManager.LoadScene(nextScene);
+            return;
+        }
+
+#if UNITY_EDITOR
+        var path = $"Assets/Scenes/{nextScene}.unity";
+        if (UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(path))
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(path,
+                new LoadSceneParameters(LoadSceneMode.Single));
+            return;
+        }
+#endif
+        Debug.LogError($"'{nextScene}' 씬을 불러올 수 없습니다. Build Profiles의 Scene List를 확인하세요.", this);
     }
     void Show()
     {

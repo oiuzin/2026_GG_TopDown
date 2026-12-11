@@ -314,7 +314,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Cutscene
   lines:
   - speaker: "시스템"
-    text: "구조선 도착 예정까지 3일. 기지의 전력 공급을 유지하십시오."
+    text: "구조선 도착 예정까지 3일. 기지의 전력 공급을 유지하십시오. [E / Enter] 계속"
     portrait: {fileID: 0}
   picture: {fileID: 805739403}
   nameText: {fileID: 873545872}
