@@ -56,6 +56,7 @@ public sealed class ReportStageOne : MonoBehaviour
     private Sprite[] playerFrames, enemyFrames, morphFrames;
     [SerializeField] private Camera view;
     private Spot nearest;
+    private Text interactionIcon;
     private Vector2 enemySpawn, enemyTarget;
     private int playerDirection, enemyDirection;
     private float enemyGrace, lungeCooldown, lungeWindup, lungeRemaining;
@@ -109,11 +110,12 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private sealed class Spot
     {
-        public Vector2 Position;
+        public Vector2 Point;
+        public SpriteRenderer Target;
+        public Vector2 Position => Target ? (Vector2)Target.transform.position : Point;
         public string Name;
         public Action Inspect;
         public Func<bool> Available;
-        public SpriteRenderer Marker;
     }
 
     private void Start()
@@ -325,6 +327,8 @@ public sealed class ReportStageOne : MonoBehaviour
         for (int i = 0; i < members.Length; i++)
         {
             var body = RendererAt(members[i] + " 대원", crew[i < 2 ? i : i == 2 ? 4 : 2].sprite, positions[i], 4);
+            body.transform.position += new Vector3(i % 2 == 0 ? -.22f : .22f, i % 2 == 0 ? -.22f : .22f);
+            body.transform.localScale *= .88f;
             body.transform.localRotation = Quaternion.Euler(0, 0, 80 - i * 5);
             body.color = new Color(.52f, .45f, .48f);
             body.enabled = false;
@@ -683,7 +687,7 @@ public sealed class ReportStageOne : MonoBehaviour
         {
             Vector3 ePosition = crew[3].transform.position;
             Vector3 cPosition = crew[4].transform.position;
-            crew[3].transform.position = MainBuildingPlan.World(new Vector2Int(7, 146));
+            crew[3].transform.position = MainBuildingPlan.World(new Vector2Int(7, 147));
             crew[4].transform.position = MainBuildingPlan.World(new Vector2Int(10, 147));
             Speak(() =>
             {
@@ -772,7 +776,7 @@ public sealed class ReportStageOne : MonoBehaviour
                 "A" => "무전 끝나고도 잡음이 좀 오래 남았어요. 듣고 있었던 것처럼요.",
                 _ => "사진은 분명 우리가 찍은 건데. 그날 뭐 했는지는 잘 안 떠오르네."
             } : second));
-        }, () => phase <= Phase.Verify);
+        }, () => phase <= Phase.Verify && member.enabled, member);
     }
 
     private void Inspect(string name, int x, int y, string first, string revised = null,
@@ -801,16 +805,11 @@ public sealed class ReportStageOne : MonoBehaviour
             action, available);
     }
 
-    private void AddSpot(string name, Vector2 position, Action action, Func<bool> available)
+    private void AddSpot(string name, Vector2 position, Action action, Func<bool> available,
+        SpriteRenderer target = null)
     {
-        var marker = RendererAt(name + " 표시", null, MainBuildingPlan.Cell(position), 8);
-        marker.sprite = ReportUI.Asset("Main/hazard_stripe", 96);
-        marker.color = Signal;
-        marker.transform.localScale = new Vector3(1.15f, .45f, 1);
-        marker.transform.position = (Vector3)position + Vector3.up * .88f;
-        marker.enabled = false;
-        spots.Add(new Spot { Position = position,
-            Name = name, Inspect = action, Available = available, Marker = marker });
+        spots.Add(new Spot { Point = position, Target = target,
+            Name = name, Inspect = action, Available = available });
     }
 
     private void Radio()
@@ -1065,6 +1064,14 @@ public sealed class ReportStageOne : MonoBehaviour
         shadow.effectColor = Ink;
         shadow.effectDistance = new Vector2(2, -2);
 
+        interactionIcon = ReportUI.Label(hud, "E", 0, 0, 0, 0, 28, Signal);
+        interactionIcon.name = "상호작용 키";
+        interactionIcon.raycastTarget = false;
+        var iconOutline = interactionIcon.gameObject.AddComponent<Outline>();
+        iconOutline.effectColor = Ink;
+        iconOutline.effectDistance = new Vector2(2, -2);
+        interactionIcon.enabled = false;
+
         panel = ReportUI.Image(root, "Dialogue", .065f, .048f, .935f, .288f, Ink).rectTransform;
         var portraitFrame = ReportUI.Image(panel, "Portrait frame", .026f, .12f, .152f, .88f,
             new Color32(21, 38, 48, 255));
@@ -1191,12 +1198,13 @@ public sealed class ReportStageOne : MonoBehaviour
         var motion = Vector2.ClampMagnitude(move, 1) * (phase == Phase.Chase ? 5.65f : 5.25f)
             * Mathf.Min(Time.deltaTime, .035f);
         var position = (Vector2)player.transform.position;
+        Vector2 before = position;
         var step = position + Vector2.right * motion.x;
-        if (Walkable(step, .24f)) position = step;
+        if (Walkable(step, .24f) && CanPassCrew(position, step)) position = step;
         step = position + Vector2.up * motion.y;
-        if (Walkable(step, .24f)) position = step;
+        if (Walkable(step, .24f) && CanPassCrew(position, step)) position = step;
         player.transform.position = position;
-        Animate(player, playerFrames, motion, ref playerDirection);
+        Animate(player, playerFrames, position - before, ref playerDirection);
         Follow(1 - Mathf.Exp(-9 * Time.deltaTime));
 
         if (storageKey && storageKey.gameObject.activeSelf
@@ -1270,8 +1278,41 @@ public sealed class ReportStageOne : MonoBehaviour
         }
 
         hint.text = nearest != null ? $"[E]  {nearest.Name}" : "WASD / 방향키 이동   ·   E 상호작용";
-        foreach (Spot spot in spots)
-            spot.Marker.enabled = spot == nearest;
+
+    }
+
+    private bool CanPassCrew(Vector2 current, Vector2 next)
+    {
+        foreach (SpriteRenderer member in crew)
+        {
+            if (!member || !member.enabled || !member.gameObject.activeInHierarchy) continue;
+            Vector2 origin = member.transform.position;
+            var scale = new Vector2(1 / .58f, 1 / .90f);
+            float nextDistance = Vector2.Scale(next - origin, scale).sqrMagnitude;
+            if (nextDistance < 1 && nextDistance < Vector2.Scale(current - origin, scale).sqrMagnitude)
+                return false;
+        }
+        return true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!interactionIcon) return;
+        interactionIcon.enabled = false;
+        if (nearest == null || dialogue != null || choosing || cutscene || whiteoutRun
+            || phase == Phase.Finished || !nearest.Available()) return;
+
+        Vector3 target = nearest.Position;
+        target.y = nearest.Target ? nearest.Target.bounds.max.y + .16f : target.y + .65f;
+        Vector3 viewport = view.WorldToViewportPoint(target);
+        if (viewport.z <= 0 || viewport.x <= 0 || viewport.x >= 1 || viewport.y <= 0 || viewport.y >= 1)
+            return;
+
+        RectTransform rect = interactionIcon.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(viewport.x, viewport.y);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(52, 44);
+        interactionIcon.enabled = true;
     }
 
     private bool ClearPath(Vector2 start, Vector2 destination, bool includeFurniture = false)
