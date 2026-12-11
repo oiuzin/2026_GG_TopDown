@@ -380,7 +380,7 @@ public sealed class ReportStageOne : MonoBehaviour
         haze.texture = CreateSightMask(tint, Vector2.zero);
     }
 
-    private static Texture2D CreateSightMask(Color32 tint, Vector2 facing)
+    private static Texture2D CreateSightMask(Color32 tint, Vector2 facing, bool narrowBeam = false)
     {
         const int size = 64;
         var mask = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -393,13 +393,17 @@ public sealed class ReportStageOne : MonoBehaviour
             float dy = (y - 31.5f) / 31.5f;
             var offset = new Vector2(dx, dy);
             float distance = offset.magnitude;
-            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.46f, .77f, distance));
+            float nearEdge = narrowBeam ? .12f : .46f;
+            float farEdge = narrowBeam ? .28f : .77f;
+            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(nearEdge, farEdge, distance));
             if (facing != Vector2.zero)
             {
-                float beam = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.74f, .84f, Vector2.Dot(facing, offset.normalized)));
-                strength *= 1 - beam * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.80f, 1.2f, distance)));
+                float angle = Vector2.Dot(facing, offset.normalized);
+                float beam = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(narrowBeam ? .85f : .74f, narrowBeam ? .94f : .84f, angle));
+                float reach = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(narrowBeam ? .44f : .80f, narrowBeam ? .72f : 1.2f, distance));
+                strength *= 1 - beam * reach;
             }
-            pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * 252));
+            pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * (narrowBeam ? 255 : 252)));
         }
         mask.SetPixels32(pixels);
         mask.Apply(false, true);
@@ -409,7 +413,7 @@ public sealed class ReportStageOne : MonoBehaviour
     private void SetupPowerStory()
     {
         SetVignette(.72f, new Color32(1, 6, 13, 255));
-        flashlightMasks = new Texture2D[4];
+        flashlightMasks = new Texture2D[8];
         var torch = RendererAt("손전등", ReportUI.Asset("Main/flashlight", 32), new Vector2Int(145, 49), 3);
         var fuse = RendererAt("교체 부품", ReportUI.Asset("Main/fuse", 32), new Vector2Int(144, 48), 3);
         Vector2Int[] locations = { new(68,98), new(144,48), new(10,15), new(73,49) };
@@ -498,7 +502,7 @@ public sealed class ReportStageOne : MonoBehaviour
             Vector2 from = actor.transform.position;
             var delta = from - position;
             if (delta.sqrMagnitude > 225) continue;
-            if (delta.sqrMagnitude < 36 && Vector2.Dot(facing, delta.normalized) >= .79f
+            if (delta.sqrMagnitude < 16 && Vector2.Dot(facing, delta.normalized) >= .85f
                 && ClearPath(position, from, true)) continue;
             mutationTime[i] += Time.deltaTime;
             int phaseIndex = mutationTime[i] < 3 ? 0 : mutationTime[i] < 7 ? 1 : mutationTime[i] < 12 ? 2 : 3;
@@ -1207,9 +1211,13 @@ public sealed class ReportStageOne : MonoBehaviour
         if (scenario != 2) return;
         if (power.Contains("손전등"))
         {
-            if (!flashlightMasks[playerDirection])
-                flashlightMasks[playerDirection] = CreateSightMask(new Color32(1, 6, 13, 255), FacingDirection());
-            vignette.texture = flashlightMasks[playerDirection];
+            bool blackoutActive = power.Contains("감시") && !power.Contains("복구");
+            int maskIndex = playerDirection + (blackoutActive ? 4 : 0);
+            if (!flashlightMasks[maskIndex])
+                flashlightMasks[maskIndex] = CreateSightMask(
+                    blackoutActive ? new Color32(0, 0, 0, 255) : new Color32(1, 6, 13, 255),
+                    FacingDirection(), blackoutActive);
+            vignette.texture = flashlightMasks[maskIndex];
         }
         if (dialogue == null && !choosing) UpdateStalkers(position);
     }
