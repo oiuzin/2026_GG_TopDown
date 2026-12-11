@@ -6,8 +6,15 @@ internal sealed class ReportUI
     private static Font font;
     public readonly RectTransform Root;
 
-    public ReportUI(Transform owner, Font interfaceFont)
+    public ReportUI(Transform owner, Font interfaceFont, RectTransform authoredCanvas = null)
     {
+        font = interfaceFont;
+        if (authoredCanvas)
+        {
+            Root = authoredCanvas;
+            return;
+        }
+
         var screen = new GameObject("Screen", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(GraphicRaycaster));
         screen.transform.SetParent(owner, false);
@@ -17,7 +24,6 @@ internal sealed class ReportUI
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
         Root = (RectTransform)screen.transform;
-        font = interfaceFont;
     }
 
     public static RectTransform Place(Transform parent, string name, float left, float bottom, float right, float top)

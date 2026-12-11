@@ -52,7 +52,7 @@ public sealed class ReportTitle : MonoBehaviour
         });
         settings.gameObject.SetActive(false);
         var blackout = ReportUI.Image(screen, "Blackout", 0, 0, 1, 1, Color.clear);
-        transition.Configure(logo, red, menu, blackout, "ReportPrologue");
+        transition.Configure(logo, red, menu, blackout, "Prologue");
         events.GetComponent<EventSystem>().SetSelectedGameObject(start.gameObject);
     }
 

@@ -50,6 +50,8 @@ public sealed class ReportStageOne : MonoBehaviour
     private AudioSource effects;
     [SerializeField] private SpriteRenderer scenePlayer, sceneEnemy;
     [SerializeField] private SpriteRenderer sceneD, sceneA, sceneT, sceneE, sceneC;
+    [SerializeField] private Transform authoredNpcs, authoredItems, authoredEnemies, authoredInvestigations;
+    [SerializeField] private RectTransform authoredCanvas;
     private SpriteRenderer player, enemy;
     private Sprite[] playerFrames, enemyFrames, morphFrames;
     [SerializeField] private Camera view;
@@ -74,6 +76,8 @@ public sealed class ReportStageOne : MonoBehaviour
     {
         public string label, scene;
         public Vector2Int point, destination;
+        public Transform anchor;
+        public Door door;
     }
 
     [SerializeField] private int scenario;
@@ -124,14 +128,17 @@ public sealed class ReportStageOne : MonoBehaviour
         morphFrames = ReportUI.Sheet("Crew/morph", 4, 2, 60);
         LoadPortrait("R");
         player = scenePlayer ? scenePlayer : RendererAt("R", playerFrames[0], Entry, 5);
-        inventory = player.gameObject.AddComponent<Inventory>();
-        health = player.gameObject.AddComponent<PlayerHealth>();
+        if (!player.TryGetComponent(out inventory)) inventory = player.gameObject.AddComponent<Inventory>();
+        if (!player.TryGetComponent(out health)) health = player.gameObject.AddComponent<PlayerHealth>();
         menuChoices = gameObject.AddComponent<Talk>();
         menuChoices.onChoice1 = new UnityEvent();
         menuChoices.onChoice2 = new UnityEvent();
-        enemy = sceneEnemy ? sceneEnemy : RendererAt("E 변이체", enemyFrames[0], EnemyEntry, 5);
-        enemySpawn = enemy.transform.position;
-        enemy.enabled = false;
+        if (scenario <= 1)
+        {
+            enemy = sceneEnemy ? sceneEnemy : RendererAt("E 변이체", enemyFrames[0], EnemyEntry, 5);
+            enemySpawn = enemy.transform.position;
+            enemy.enabled = false;
+        }
         if (scenario == 0) SetupInteractions();
         else
         {
@@ -164,7 +171,7 @@ public sealed class ReportStageOne : MonoBehaviour
         if (scenario == 1)
         {
             room = "식당";
-            player.transform.position = MainBuildingPlan.World(new Vector2Int(8, 146));
+            if (!scenePlayer) player.transform.position = MainBuildingPlan.World(new Vector2Int(8, 146));
             Follow(1);
             OpenLounge();
         }
@@ -178,6 +185,9 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private SpriteRenderer RendererAt(string name, Sprite sprite, Vector2Int cell, int order)
     {
+        Transform group = order switch { 3 => authoredItems, 4 => authoredEnemies, 5 => authoredNpcs, _ => null };
+        Transform authored = group ? group.Find(name) : null;
+        if (authored && authored.TryGetComponent(out SpriteRenderer existing)) return existing;
         var item = new GameObject(name, typeof(SpriteRenderer));
         item.transform.SetParent(transform, false);
         item.transform.position = MainBuildingPlan.World(cell);
@@ -239,8 +249,9 @@ public sealed class ReportStageOne : MonoBehaviour
             bool external = !string.IsNullOrEmpty(passage.scene);
             string destination = passage.label.EndsWith(" 들어가기", StringComparison.Ordinal)
                 ? passage.label.Substring(0, passage.label.Length - " 들어가기".Length) : "복도";
-            Door door = external ? null : MakeDoor(passage.label, passage.destination);
-            AddSpot(passage.label, passage.point.x, passage.point.y, () =>
+            Door door = external ? null : passage.door ? passage.door : MakeDoor(passage.label, passage.destination);
+            Vector2 position = passage.anchor ? (Vector2)passage.anchor.position : MainBuildingPlan.World(passage.point);
+            AddSpot(passage.label, position, () =>
             {
                 if (external)
                 {
@@ -249,13 +260,13 @@ public sealed class ReportStageOne : MonoBehaviour
                         Speak(null, "R|발전기를 재가동하고 내부 네트워크 기록을 확인해야 한다.");
                         return;
                     }
-                    if (scenario == 4 && passage.scene == "Stage3_BasementMap" &&
+                    if (scenario == 4 && passage.scene == "Stage3_B1" &&
                         (!research.Contains("기록001") || !research.Contains("CCTV") || !research.Contains("카드")))
                     {
                         Speak(null, "시스템|지하 출입 권한이 필요합니다. 기록, CCTV와 출입 카드를 확인하십시오.");
                         return;
                     }
-                    if (scenario == 4 && passage.scene == "ArcticOutdoorMap" && !research.Contains("최종 기록"))
+                    if (scenario == 4 && passage.scene == "Whiteout" && !research.Contains("최종 기록"))
                     {
                         Speak(null, "R|아직 지하 기록을 확인하지 않았다.");
                         return;
@@ -340,7 +351,7 @@ public sealed class ReportStageOne : MonoBehaviour
         yield return new WaitForSeconds(1.25f);
         PlayerPrefs.DeleteKey(CheckpointKey);
         PlayerPrefs.Save();
-        SceneManager.LoadScene("Stage2_PowerMap");
+        SceneManager.LoadScene("Stage2");
     }
 
     private void SetupWhiteout()
@@ -735,8 +746,9 @@ public sealed class ReportStageOne : MonoBehaviour
             member = RendererAt(code, frame, new Vector2Int(x, y), 5);
         }
         crew.Add(member);
-        var talk = member.gameObject.AddComponent<Talk>();
-        talk.lines = new[]
+        if (!member.TryGetComponent(out Talk talk))
+            talk = member.gameObject.AddComponent<Talk>();
+        if (talk.lines == null || talk.lines.Length == 0) talk.lines = new[]
         {
             new DialogueLine { speaker = code, text = first },
             new DialogueLine { speaker = code, text = second }
@@ -744,7 +756,7 @@ public sealed class ReportStageOne : MonoBehaviour
         AddSpot(code + " 대화", member.transform.position, () =>
         {
             bool firstTalk = conversations.Add(code);
-            if (firstTalk && phase != Phase.Verify) Speak(null, talk.lines);
+            if (firstTalk) Speak(null, talk.lines);
             else Speak(null, code + "|" + (phase == Phase.Verify ? code switch
             {
                 "C" => "여기 있는 기록부터 대조해. 숫자가 어디서 달라졌는지 확인하자.",
@@ -777,7 +789,9 @@ public sealed class ReportStageOne : MonoBehaviour
 
     private void AddSpot(string name, int x, int y, Action action, Func<bool> available)
     {
-        AddSpot(name, MainBuildingPlan.World(new Vector2Int(x, y)), action, available);
+        Transform anchor = authoredInvestigations ? authoredInvestigations.Find(name) : null;
+        AddSpot(name, anchor ? (Vector2)anchor.position : MainBuildingPlan.World(new Vector2Int(x, y)),
+            action, available);
     }
 
     private void AddSpot(string name, Vector2 position, Action action, Func<bool> available)
@@ -1025,14 +1039,15 @@ public sealed class ReportStageOne : MonoBehaviour
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }).Select();
         var titleButton = ReportUI.Button(endPanel, "타이틀로", .36f, .17f, .64f, .26f, Ink, Paper,
-            () => SceneManager.LoadScene("ReportTitle"));
+            () => SceneManager.LoadScene("Title"));
         if (locked) titleButton.Select();
     }
 
     private void BuildInterface()
     {
-        new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
-        var root = new ReportUI(transform, interfaceFont).Root;
+        if (!EventSystem.current)
+            new GameObject("Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        var root = new ReportUI(transform, interfaceFont, authoredCanvas).Root;
         blackout = ReportUI.Image(root, "Emergency light", 0, 0, 1, 1, Color.clear);
         hud = ReportUI.Place(root, "HUD", 0, 0, 1, 1);
         var header = ReportUI.Image(hud, "Objective background", .025f, .833f, .48f, .971f, Ink);
