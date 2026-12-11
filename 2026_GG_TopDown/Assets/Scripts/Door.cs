@@ -34,15 +34,7 @@ public class Door : MonoBehaviour
         if (!visitor || !target) return false;
         var inventory = visitor.GetComponent<Inventory>();
         if (needKeys > 0 && (!inventory || inventory.keys < needKeys)) return false;
-        if(target.GetComponent<SceneMove>() != null)
-        {
-            target.GetComponent<SceneMove>().Go();
-        }
-        else
-        {
-            visitor.position = target.position;
-        }
-        
+        visitor.position = target.position;
         return true;
     }
 }

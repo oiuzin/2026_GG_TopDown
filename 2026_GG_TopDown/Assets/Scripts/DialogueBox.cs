@@ -12,7 +12,6 @@ public class DialogueBox : MonoBehaviour
     public TMP_Text choiceText1;
     public TMP_Text choiceText2;
     public bool isOpen = false;
-    public AudioSource nextSound;
     public Talk nearTalk;
      public Door nearDoor; 
     private Talk current;
@@ -50,7 +49,6 @@ public class DialogueBox : MonoBehaviour
     }
     void ShowLine()
     {
-        nextSound.Play();
         nameText.text = current.lines[index].speaker;
         bodyText.text = current.lines[index].text;
         Sprite face = current.lines[index].portrait;
@@ -63,14 +61,8 @@ public class DialogueBox : MonoBehaviour
     {
         index += 1;
         if (index < current.lines.Length) { ShowLine(); }
-        else
-        {
-            Talk ended = current;
-            Close();
-            ended.onEnd.Invoke();
-        }
+        else { Close(); }
     }
-
     void ShowChoices()
     {
         choosing = true;
