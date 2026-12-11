@@ -87,6 +87,11 @@ public sealed class ReportStageOne : MonoBehaviour
     [SerializeField] private Sprite pickupSprite;
     [SerializeField] private Passage[] passages;
     private static Vector2Int? arrival;
+    private const string FinalResearchRecord = "최종 기록";
+    private const int PowerCheckpoint = 3;
+    private const int ResearchCheckpoint = 4;
+    private const int WhiteoutCheckpoint = 5;
+    private static readonly Vector2Int RescueRouteEntry = new Vector2Int(21, 9);
     private static readonly HashSet<string> power = new HashSet<string>();
     private static readonly HashSet<string> research = new HashSet<string>();
     private static readonly float[] MutationVisualScales = { 1.2f, 1.4f, 1.6f, 1.8f };
@@ -106,6 +111,38 @@ public sealed class ReportStageOne : MonoBehaviour
         power.Clear();
         research.Clear();
         arrival = null;
+    }
+
+    internal static void ResumeSavedRun()
+    {
+        arrival = null;
+        power.Clear();
+        research.Clear();
+        string scene;
+        switch (PlayerPrefs.GetInt(CheckpointKey))
+        {
+            case PowerCheckpoint:
+                scene = "Stage2";
+                break;
+            case ResearchCheckpoint:
+                scene = "Stage3";
+                break;
+            case WhiteoutCheckpoint:
+                research.Add(FinalResearchRecord);
+                arrival = RescueRouteEntry;
+                scene = "Whiteout";
+                break;
+            default:
+                scene = "Stage1";
+                break;
+        }
+        SceneManager.LoadScene(scene);
+    }
+
+    private static void SaveCheckpoint(int checkpoint)
+    {
+        PlayerPrefs.SetInt(CheckpointKey, checkpoint);
+        PlayerPrefs.Save();
     }
 
     private sealed class Spot
@@ -154,9 +191,10 @@ public sealed class ReportStageOne : MonoBehaviour
 
         Follow(1);
 
-        if (scenario <= 1 && PlayerPrefs.HasKey(CheckpointKey))
+        int checkpoint = PlayerPrefs.GetInt(CheckpointKey);
+        if (scenario <= 1 && (checkpoint == 1 || checkpoint == 2))
         {
-            if (scenario == 1 && PlayerPrefs.GetInt(CheckpointKey) == 2)
+            if (scenario == 1 && checkpoint == 2)
                 ResumeAfterLockdown();
             else
                 BeginChase();
@@ -168,7 +206,7 @@ public sealed class ReportStageOne : MonoBehaviour
                 ? new Vector2Int(19, 4) : arrival ?? mapSpawn);
         arrival = null;
         room = scenario == 1 ? "침실 D" : "복도";
-        if (scenario == 3 && research.Contains("최종 기록")) BeginSnow();
+        if (scenario == 3 && research.Contains(FinalResearchRecord)) BeginSnow();
         Follow(1);
         ShowObjective(player.transform.position);
         if (scenario == 1)
@@ -269,7 +307,7 @@ public sealed class ReportStageOne : MonoBehaviour
                         Speak(null, "시스템|지하 출입 권한이 필요합니다. 기록, CCTV와 출입 카드를 확인하십시오.");
                         return;
                     }
-                    if (scenario == 4 && passage.scene == "Whiteout" && !research.Contains("최종 기록"))
+                    if (scenario == 4 && passage.scene == "Whiteout" && !research.Contains(FinalResearchRecord))
                     {
                         Speak(null, "R|아직 지하 기록을 확인하지 않았다.");
                         return;
@@ -279,6 +317,8 @@ public sealed class ReportStageOne : MonoBehaviour
                         StartCoroutine(CollapseOutside());
                         return;
                     }
+                    if (scenario == 2 && passage.scene == "Stage3") SaveCheckpoint(ResearchCheckpoint);
+                    if (scenario == 4 && passage.scene == "Whiteout") SaveCheckpoint(WhiteoutCheckpoint);
                     arrival = passage.destination;
                     SceneManager.LoadScene(passage.scene);
                     return;
@@ -354,8 +394,7 @@ public sealed class ReportStageOne : MonoBehaviour
         cutscene = true;
         blackout.color = Color.black;
         yield return new WaitForSeconds(1.25f);
-        PlayerPrefs.DeleteKey(CheckpointKey);
-        PlayerPrefs.Save();
+        SaveCheckpoint(PowerCheckpoint);
         SceneManager.LoadScene("Stage2");
     }
 
@@ -565,12 +604,12 @@ public sealed class ReportStageOne : MonoBehaviour
         }, () => research.Contains("기록002"));
         AddSpot("최종 식별 기록", 14, 99, () =>
         {
-            research.Add("최종 기록");
+            research.Add(FinalResearchRecord);
             Speak(null, "최종 기록|R / E / D / A / C / T — 식별 불가.",
                 "R|내가 인간이라는 증거가 있나?",
                 "R|내가 기억하는 것들이 전부 내 기억이라는 증거는?",
                 "본부|현장 탐사대, 응답 바랍니다. 구조선이 기지 인근에 도착했습니다. 지정된 구조 지점으로 이동하십시오.");
-        }, () => research.Contains("기록003") && !research.Contains("최종 기록"));
+        }, () => research.Contains("기록003") && !research.Contains(FinalResearchRecord));
     }
 
     private void BeginSnow()
@@ -603,7 +642,11 @@ public sealed class ReportStageOne : MonoBehaviour
             StartCoroutine(Scare("설원에서 신호가 끊겼다.", ReportUI.Sheet("Crew/W_Grab_96x96", 3, 4, 64)[0]));
             return;
         }
-        if (move.y <= .1f) return;
+        if (move.y <= .1f)
+        {
+            Animate(player, playerFrames, Vector2.zero, ref playerDirection);
+            return;
+        }
         snowDistance += Time.deltaTime * 4;
         player.transform.position += Vector3.up * (Time.deltaTime * 1.05f);
         Animate(player, playerFrames, Vector2.up, ref playerDirection);
@@ -611,10 +654,16 @@ public sealed class ReportStageOne : MonoBehaviour
         if (snowDistance < 13f) return;
         cutscene = true;
         Speak(() => OpenChoices("R", "돌아가도 되는 걸까. 내가 그들과 같은 존재라면?",
-            "구조선에 탑승", () => SceneManager.LoadScene("EndingA"),
-            "기지에 남기", () => SceneManager.LoadScene("EndingB")),
+            "구조선에 탑승", () => FinishRescue("EndingA"),
+            "기지에 남기", () => FinishRescue("EndingB")),
             "본부|생존 대원, 응답 바랍니다. 구조 지점에 도착하셨습니까?",
             "R|…네.", "본부|확인했습니다. 구조선에 탑승하십시오.");
+    }
+
+    private static void FinishRescue(string ending)
+    {
+        ResetRun();
+        SceneManager.LoadScene(ending);
     }
 
     private IEnumerator Scare(string description, Sprite art)
@@ -1041,7 +1090,7 @@ public sealed class ReportStageOne : MonoBehaviour
             () =>
             {
                 if (scenario == 2) power.Clear();
-                if (scenario == 3) arrival = new Vector2Int(21, 9);
+                if (scenario == 3) arrival = RescueRouteEntry;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }).Select();
         var titleButton = ReportUI.Button(endPanel, "타이틀로", .36f, .17f, .64f, .26f, Ink, Paper,
@@ -1332,8 +1381,10 @@ public sealed class ReportStageOne : MonoBehaviour
         if (scenario >= 4)
         {
             heading.text = "연구동 " + (scenario == 4 ? "1F" : "B1") + "  /  " + room;
-            objective.text = research.Contains("최종 기록") ? "지상으로 돌아가 구조 지점으로 이동"
-                : scenario == 4 ? "기록 001 · 과거 CCTV · 지하 출입 카드키 확인"
+            objective.text = research.Contains(FinalResearchRecord) ? "지상으로 돌아가 구조 지점으로 이동"
+                : scenario == 4 ? !research.Contains("기록001") ? "기록 001 확인"
+                    : !research.Contains("CCTV") ? "과거 CCTV 확인"
+                    : !research.Contains("카드") ? "지하 출입 카드키 찾기" : "B1로 내려가기"
                 : !research.Contains("기록002") ? "제한 연구 구역에서 기록 002 확인"
                 : !research.Contains("기록003") ? "기록 003 확인" : "기록 보관실에서 최종 식별 기록 확인";
             return;
