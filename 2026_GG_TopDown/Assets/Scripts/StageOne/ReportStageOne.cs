@@ -56,7 +56,7 @@ public sealed class ReportStageOne : MonoBehaviour
     private Sprite[] playerFrames, enemyFrames, morphFrames;
     [SerializeField] private Camera view;
     private Spot nearest;
-    private Text interactionIcon;
+    private Image interactionIcon;
     private Vector2 enemySpawn, enemyTarget;
     private int playerDirection, enemyDirection;
     private float enemyGrace, lungeCooldown, lungeWindup, lungeRemaining;
@@ -1113,12 +1113,8 @@ public sealed class ReportStageOne : MonoBehaviour
         shadow.effectColor = Ink;
         shadow.effectDistance = new Vector2(2, -2);
 
-        interactionIcon = ReportUI.Label(hud, "E", 0, 0, 0, 0, 28, Signal);
-        interactionIcon.name = "상호작용 키";
-        interactionIcon.raycastTarget = false;
-        var iconOutline = interactionIcon.gameObject.AddComponent<Outline>();
-        iconOutline.effectColor = Ink;
-        iconOutline.effectDistance = new Vector2(2, -2);
+        interactionIcon = ReportUI.Image(hud, "상호작용 대상", 0, 0, 0, 0, Color.white,
+            ReportUI.Asset("Main/interaction-arrow"));
         interactionIcon.enabled = false;
 
         panel = ReportUI.Image(root, "Dialogue", .065f, .048f, .935f, .288f, Ink).rectTransform;
@@ -1352,7 +1348,7 @@ public sealed class ReportStageOne : MonoBehaviour
             || phase == Phase.Finished || !nearest.Available()) return;
 
         Vector3 target = nearest.Position;
-        target.y = nearest.Target ? nearest.Target.bounds.max.y + .16f : target.y + .65f;
+        target.y = nearest.Target ? nearest.Target.bounds.max.y + .06f : target.y + .50f;
         Vector3 viewport = view.WorldToViewportPoint(target);
         if (viewport.z <= 0 || viewport.x <= 0 || viewport.x >= 1 || viewport.y <= 0 || viewport.y >= 1)
             return;
@@ -1360,7 +1356,7 @@ public sealed class ReportStageOne : MonoBehaviour
         RectTransform rect = interactionIcon.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(viewport.x, viewport.y);
         rect.anchoredPosition = Vector2.zero;
-        rect.sizeDelta = new Vector2(52, 44);
+        rect.sizeDelta = new Vector2(26, 18);
         interactionIcon.enabled = true;
     }
 
