@@ -56,6 +56,7 @@ public sealed class ReportStageOne : MonoBehaviour
     private Sprite[] playerFrames, enemyFrames, morphFrames;
     [SerializeField] private Camera view;
     private Spot nearest;
+    private Spot nearbyInvestigation;
     private Image interactionIcon;
     private Vector2 enemySpawn, enemyTarget;
     private int playerDirection, enemyDirection;
@@ -149,6 +150,7 @@ public sealed class ReportStageOne : MonoBehaviour
     {
         public Vector2 Point;
         public SpriteRenderer Target;
+        public bool ShowInvestigationMarker;
         public Vector2 Position => Target ? (Vector2)Target.transform.position : Point;
         public string Name;
         public Action Inspect;
@@ -698,9 +700,9 @@ public sealed class ReportStageOne : MonoBehaviour
                 return;
             }
             if (name == "휴게실" && !loungeOpened) OpenLounge();
-        }, () => phase != Phase.Chase || name == "관제실");
+        }, () => phase != Phase.Chase || name == "관제실", showInvestigationMarker: false);
         AddSpot("복도로 나가기", threshold.x, threshold.y, () => Travel(leave, "복도"),
-            () => phase != Phase.Chase);
+            () => phase != Phase.Chase, showInvestigationMarker: false);
     }
 
     private Door MakeDoor(string name, Vector2Int destination)
@@ -847,17 +849,18 @@ public sealed class ReportStageOne : MonoBehaviour
         }, () => phase <= Phase.Verify);
     }
 
-    private void AddSpot(string name, int x, int y, Action action, Func<bool> available)
+    private void AddSpot(string name, int x, int y, Action action, Func<bool> available,
+        bool showInvestigationMarker = true)
     {
         Transform anchor = authoredInvestigations ? authoredInvestigations.Find(name) : null;
         AddSpot(name, anchor ? (Vector2)anchor.position : MainBuildingPlan.World(new Vector2Int(x, y)),
-            action, available);
+            action, available, showInvestigationMarker: showInvestigationMarker);
     }
 
     private void AddSpot(string name, Vector2 position, Action action, Func<bool> available,
-        SpriteRenderer target = null)
+        SpriteRenderer target = null, bool showInvestigationMarker = false)
     {
-        spots.Add(new Spot { Point = position, Target = target,
+        spots.Add(new Spot { Point = position, Target = target, ShowInvestigationMarker = showInvestigationMarker,
             Name = name, Inspect = action, Available = available });
     }
 
@@ -1310,20 +1313,30 @@ public sealed class ReportStageOne : MonoBehaviour
     private void FindSpot(Vector2 position)
     {
         nearest = null;
+        nearbyInvestigation = null;
         float best = 2.2f;
+        float bestInvestigation = 9f;
         foreach (Spot spot in spots)
         {
-            bool available = spot.Available();
             float distance = (position - spot.Position).sqrMagnitude;
-            if (available && distance < best && ClearPath(position, spot.Position))
+            bool inReach = distance < best;
+            bool canMark = spot.ShowInvestigationMarker && distance < bestInvestigation;
+            if ((!inReach && !canMark) || !spot.Available() || !ClearPath(position, spot.Position))
+                continue;
+
+            if (inReach)
             {
                 nearest = spot;
                 best = distance;
             }
+            if (canMark)
+            {
+                nearbyInvestigation = spot;
+                bestInvestigation = distance;
+            }
         }
 
         hint.text = nearest != null ? $"[E]  {nearest.Name}" : "WASD / 방향키 이동   ·   E 상호작용";
-
     }
 
     private bool CanPassCrew(Vector2 current, Vector2 next)
@@ -1344,11 +1357,10 @@ public sealed class ReportStageOne : MonoBehaviour
     {
         if (!interactionIcon) return;
         interactionIcon.enabled = false;
-        if (nearest == null || dialogue != null || choosing || cutscene || whiteoutRun
-            || phase == Phase.Finished || !nearest.Available()) return;
+        if (nearbyInvestigation == null || dialogue != null || choosing || cutscene || whiteoutRun
+            || phase == Phase.Finished || !nearbyInvestigation.Available()) return;
 
-        Vector3 target = nearest.Position;
-        target.y = nearest.Target ? nearest.Target.bounds.max.y + .06f : target.y + .50f;
+        Vector3 target = nearbyInvestigation.Position + Vector2.up * .50f;
         Vector3 viewport = view.WorldToViewportPoint(target);
         if (viewport.z <= 0 || viewport.x <= 0 || viewport.x >= 1 || viewport.y <= 0 || viewport.y >= 1)
             return;
