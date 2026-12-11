@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: CHOIYUJIN
-  productName: Anomaly Report
+  productName: ANOMALY REPORT
   defaultCursor: {fileID: 2800000, guid: 294d20f95531c2b48911811e0be3ec93, type: 3}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -148,7 +148,8 @@ PlayerSettings:
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
   bundleVersion: 1.0
-  preloadedAssets: []
+  preloadedAssets:
+  - {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   m_HolographicPauseOnTrackingLoss: 1
@@ -303,7 +304,7 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: 91c0a16c6a7037d49997a6d082baaa51, type: 3}
+      m_Icon: {fileID: 2800000, guid: e777a12addd76694cbe9f1f44519aa6c, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0

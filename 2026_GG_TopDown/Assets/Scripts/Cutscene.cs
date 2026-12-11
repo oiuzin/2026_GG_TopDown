@@ -10,6 +10,9 @@ public class Cutscene : MonoBehaviour
     public TMP_Text nameText;
     public TMP_Text bodyText;
     public string nextScene;
+    [SerializeField, Min(0)] private float secondsPerLine;
+    private float advanceAt;
+    private bool finished;
     private int index = 0;
     void Start()
     {
@@ -18,9 +21,11 @@ public class Cutscene : MonoBehaviour
     }
     void Update()
     {
+        if (finished) return;
         var keyboard = Keyboard.current;
-        if (keyboard == null || (!keyboard.eKey.wasPressedThisFrame
-            && !keyboard.enterKey.wasPressedThisFrame)) return;
+        bool pressed = keyboard != null && (keyboard.eKey.wasPressedThisFrame
+            || keyboard.enterKey.wasPressedThisFrame);
+        if (!pressed && (secondsPerLine <= 0 || Time.unscaledTime < advanceAt)) return;
 
         if (index + 1 < lines.Length)
         {
@@ -29,6 +34,7 @@ public class Cutscene : MonoBehaviour
             return;
         }
 
+        finished = true;
         if (Application.CanStreamedLevelBeLoaded(nextScene))
         {
             SceneManager.LoadScene(nextScene);
@@ -48,6 +54,7 @@ public class Cutscene : MonoBehaviour
     }
     void Show()
     {
+        advanceAt = Time.unscaledTime + secondsPerLine;
         nameText.text = lines[index].speaker;
         bodyText.text = lines[index].text;
         if (lines[index].portrait != null)
