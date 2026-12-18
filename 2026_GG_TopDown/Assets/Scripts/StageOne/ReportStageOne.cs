@@ -429,14 +429,10 @@ public sealed partial class ReportStageOne : MonoBehaviour
         {
             string code = codes[i];
             LoadPortrait(code);
-            var frames = new[]
-            {
-                ReportUI.Sheet($"Crew/{code}/walk-128px", 3, 4, CrewPixelsPerUnit),
-                ReportUI.Sheet($"Crew/{code}_Mutation_02_96x96", 3, 4, 64),
-                ReportUI.Sheet($"Crew/{code}_Mutation_03_96x96", 3, 4, 64),
-                ReportUI.Sheet("Crew/W_Grab_96x96", 3, 4, 56)
-            };
-            var actor = RendererAt(code, frames[0][0], locations[i], 5);
+            var actor = RendererAt(code, ReportUI.Sheet("Crew/" + code + "/walk-128px", 3, 4, CrewPixelsPerUnit)[0], locations[i], 5);
+            var frames = new Sprite[4][];
+            for (int j = 0; j < frames.Length; j++)
+                frames[j] = j==3?ReportUI.Sheet("Crew/W_Grab_96x96",3,4,56):ReportUI.Sheet($"Crew/{code}_Mutation_{j + 1:00}_96x96", 3, 4, 64);
             stalkers.Add((actor, frames));
         }
 
