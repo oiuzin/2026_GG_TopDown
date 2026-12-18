@@ -412,7 +412,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
         flashlightMasks = new Texture2D[4];
         var torch = RendererAt("손전등", ReportUI.Asset("Film/Lamp", 32), new Vector2Int(145, 49), 3);
         var fuse = RendererAt("교체 부품", ReportUI.Asset("Film/Module", 32), new Vector2Int(144, 48), 3);
-        Vector2Int[] locations = { new(68,98), new(143,48), new(71,99), new(73,49) };
+        Vector2Int[] locations = { new(68,98), new(143,48), new(145,50), new(73,49) };
         string[] codes = { "A", "D", "T", "C" };
         for (int i = 0; i < codes.Length; i++)
         {
@@ -1555,6 +1555,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
         view.transform.position = Vector3.Lerp(view.transform.position, target, fraction);
     }
 }
+
 
 
 
