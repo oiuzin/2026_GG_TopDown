@@ -1,0 +1,1261 @@
+fileFormatVersion: 2
+guid: 60b4f8efb7238754fa6107277afbcd58
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6629590127119401518
+    second: FieldSource_0
+  - first:
+      213: -2796790596639466032
+    second: FieldSource_1
+  - first:
+      213: -5681065043529024364
+    second: FieldSource_2
+  - first:
+      213: -1461157207873307044
+    second: FieldSource_3
+  - first:
+      213: -9218284935225367023
+    second: FieldSource_4
+  - first:
+      213: 4716348154114119061
+    second: FieldSource_5
+  - first:
+      213: 2657048164422289798
+    second: FieldSource_6
+  - first:
+      213: 743773730120254915
+    second: FieldSource_7
+  - first:
+      213: -3906961532152605966
+    second: FieldSource_8
+  - first:
+      213: -2713459901669702472
+    second: FieldSource_9
+  - first:
+      213: -4343645434741348488
+    second: FieldSource_10
+  - first:
+      213: 5353191845056305741
+    second: FieldSource_11
+  - first:
+      213: 882727802646708205
+    second: FieldSource_12
+  - first:
+      213: 2191672817233390510
+    second: FieldSource_13
+  - first:
+      213: 3278928254165557107
+    second: FieldSource_14
+  - first:
+      213: 3709089125853042163
+    second: FieldSource_15
+  - first:
+      213: 392269503181390909
+    second: FieldSource_16
+  - first:
+      213: -4481432061276774541
+    second: FieldSource_17
+  - first:
+      213: -245695983460642115
+    second: FieldSource_18
+  - first:
+      213: 3533232381567736624
+    second: FieldSource_19
+  - first:
+      213: -7929753308507816532
+    second: FieldSource_20
+  - first:
+      213: -1528794638106288235
+    second: FieldSource_21
+  - first:
+      213: -6756354199914289718
+    second: FieldSource_22
+  - first:
+      213: 803382618850684307
+    second: FieldSource_23
+  - first:
+      213: 5035480331770607501
+    second: FieldSource_24
+  - first:
+      213: 5891295073795670001
+    second: FieldSource_25
+  - first:
+      213: -3926578371609477611
+    second: FieldSource_26
+  - first:
+      213: 1756564985011893089
+    second: FieldSource_27
+  - first:
+      213: 2757293059016356544
+    second: FieldSource_28
+  - first:
+      213: 4562449076718225028
+    second: FieldSource_29
+  - first:
+      213: 7179042127627253719
+    second: FieldSource_30
+  - first:
+      213: 9204535353066328608
+    second: FieldSource_31
+  - first:
+      213: 7332858695247176487
+    second: FieldSource_32
+  - first:
+      213: -987716002481496697
+    second: FieldSource_33
+  - first:
+      213: 5981493083037274199
+    second: FieldSource_34
+  - first:
+      213: 4981695182699966481
+    second: FieldSource_35
+  - first:
+      213: 2064519207011468042
+    second: FieldSource_36
+  - first:
+      213: -4370300481803080197
+    second: FieldSource_37
+  - first:
+      213: 5929364613612920372
+    second: FieldSource_38
+  - first:
+      213: 372523454424978967
+    second: FieldSource_39
+  - first:
+      213: -4331763101623917440
+    second: FieldSource_40
+  - first:
+      213: 5357788285570219905
+    second: FieldSource_41
+  - first:
+      213: 2091256554840696541
+    second: FieldSource_42
+  - first:
+      213: 5821710618131663820
+    second: FieldSource_43
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FieldSource_0
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 1358
+        width: 36
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dd7c9a87e6fef3a0800000000000000
+      internalID: -6629590127119401518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_1
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 1088
+        width: 228
+        height: 347
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ddd62835cdcf29d0800000000000000
+      internalID: -2796790596639466032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_2
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 1067
+        width: 368
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49c3096417dc821b0800000000000000
+      internalID: -5681065043529024364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_3
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 1342
+        width: 86
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5eb5bfc24de8bbe0800000000000000
+      internalID: -1461157207873307044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_4
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 1079
+        width: 309
+        height: 357
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 116ae8521b2121080800000000000000
+      internalID: -9218284935225367023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_5
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 1207
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5959a0b68a5d37140800000000000000
+      internalID: 4716348154114119061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 23
+        width: 388
+        height: 1064
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6898e775a3bbfd420800000000000000
+      internalID: 2657048164422289798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_7
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 982
+        width: 82
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c5c511544a625a00800000000000000
+      internalID: 743773730120254915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_8
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 1053
+        width: 68
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f29decbf2fa7c9c0800000000000000
+      internalID: -3906961532152605966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_9
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 1073
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b406b0989ad75ad0800000000000000
+      internalID: -2713459901669702472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_10
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 1049
+        width: 32
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 877aeff9d7548b3c0800000000000000
+      internalID: -4343645434741348488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_11
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 1089
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4a5913ee9b5a4a40800000000000000
+      internalID: 5353191845056305741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_12
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 1087
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: def3e167244104c00800000000000000
+      internalID: 882727802646708205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_13
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 685
+        width: 361
+        height: 399
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eab6317b0d26a6e10800000000000000
+      internalID: 2191672817233390510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_14
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 723
+        width: 236
+        height: 359
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37f9789efd7118d20800000000000000
+      internalID: 3278928254165557107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_15
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 1067
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f51cba88e4597330800000000000000
+      internalID: 3709089125853042163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_16
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 1046
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d348859e80f917500800000000000000
+      internalID: 392269503181390909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_17
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 1041
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37f1d8ea841cec1c0800000000000000
+      internalID: -4481432061276774541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_18
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 980
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db296170ecc179cf0800000000000000
+      internalID: -245695983460642115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_19
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 894
+        width: 60
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03b90449120980130800000000000000
+      internalID: 3533232381567736624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 693
+        width: 5
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cadb9e9216bd3f190800000000000000
+      internalID: -7929753308507816532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_21
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 357
+        width: 244
+        height: 361
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59f17256061a8cae0800000000000000
+      internalID: -1528794638106288235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_22
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 339
+        width: 315
+        height: 377
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac5e361e6ab9c32a0800000000000000
+      internalID: -6756354199914289718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_23
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 711
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39d615f3c30362b00800000000000000
+      internalID: 803382618850684307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_24
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 162
+        width: 351
+        height: 559
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8737a0ceae91e540800000000000000
+      internalID: 5035480331770607501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_25
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 590
+        width: 66
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ff799cf7a512c150800000000000000
+      internalID: 5891295073795670001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_26
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 707
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e3c7166cdf189c0800000000000000
+      internalID: -3926578371609477611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_27
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 522
+        width: 30
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 163f5841c82906810800000000000000
+      internalID: 1756564985011893089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_28
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 449
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c2f15cad6fd34620800000000000000
+      internalID: 2757293059016356544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_29
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 458
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 486499b2343115f30800000000000000
+      internalID: 4562449076718225028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_30
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 457
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d779c467c411a360800000000000000
+      internalID: 7179042127627253719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_31
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 0
+        width: 222
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0221b0ac2241dbf70800000000000000
+      internalID: 9204535353066328608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_32
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 343
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 723a756d12c83c560800000000000000
+      internalID: 7332858695247176487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_33
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 13
+        width: 313
+        height: 341
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78d1f15678dea42f0800000000000000
+      internalID: -987716002481496697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_34
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 12
+        width: 218
+        height: 344
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75094e88448820350800000000000000
+      internalID: 5981493083037274199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_35
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 259
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1103b10ef59822540800000000000000
+      internalID: 4981695182699966481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_36
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 226
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a03c3edc745a6ac10800000000000000
+      internalID: 2064519207011468042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_37
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 146
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfda86cddd29953c0800000000000000
+      internalID: -4370300481803080197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_38
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 118
+        width: 26
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43e5b2273b5594250800000000000000
+      internalID: 5929364613612920372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_39
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 151
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 716908bab187b2500800000000000000
+      internalID: 372523454424978967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_40
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 31
+        width: 17
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 084ef84e86c72e3c0800000000000000
+      internalID: -4331763101623917440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_41
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 73
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18f79271f00ba5a40800000000000000
+      internalID: 5357788285570219905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_42
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 67
+        width: 88
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd6ac75b1c2a50d10800000000000000
+      internalID: 2091256554840696541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldSource_43
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccb8bd266fedac050800000000000000
+      internalID: 5821710618131663820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FieldSource_0: -6629590127119401518
+      FieldSource_1: -2796790596639466032
+      FieldSource_10: -4343645434741348488
+      FieldSource_11: 5353191845056305741
+      FieldSource_12: 882727802646708205
+      FieldSource_13: 2191672817233390510
+      FieldSource_14: 3278928254165557107
+      FieldSource_15: 3709089125853042163
+      FieldSource_16: 392269503181390909
+      FieldSource_17: -4481432061276774541
+      FieldSource_18: -245695983460642115
+      FieldSource_19: 3533232381567736624
+      FieldSource_2: -5681065043529024364
+      FieldSource_20: -7929753308507816532
+      FieldSource_21: -1528794638106288235
+      FieldSource_22: -6756354199914289718
+      FieldSource_23: 803382618850684307
+      FieldSource_24: 5035480331770607501
+      FieldSource_25: 5891295073795670001
+      FieldSource_26: -3926578371609477611
+      FieldSource_27: 1756564985011893089
+      FieldSource_28: 2757293059016356544
+      FieldSource_29: 4562449076718225028
+      FieldSource_3: -1461157207873307044
+      FieldSource_30: 7179042127627253719
+      FieldSource_31: 9204535353066328608
+      FieldSource_32: 7332858695247176487
+      FieldSource_33: -987716002481496697
+      FieldSource_34: 5981493083037274199
+      FieldSource_35: 4981695182699966481
+      FieldSource_36: 2064519207011468042
+      FieldSource_37: -4370300481803080197
+      FieldSource_38: 5929364613612920372
+      FieldSource_39: 372523454424978967
+      FieldSource_4: -9218284935225367023
+      FieldSource_40: -4331763101623917440
+      FieldSource_41: 5357788285570219905
+      FieldSource_42: 2091256554840696541
+      FieldSource_43: 5821710618131663820
+      FieldSource_5: 4716348154114119061
+      FieldSource_6: 2657048164422289798
+      FieldSource_7: 743773730120254915
+      FieldSource_8: -3906961532152605966
+      FieldSource_9: -2713459901669702472
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

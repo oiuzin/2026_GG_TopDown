@@ -80,6 +80,7 @@ internal sealed class ReportUI
     public static Sprite[] Sheet(string path, int columns, int rows, float ppu)
     {
         var texture = Resources.Load<Texture2D>("AnomalyReport/" + path);
+        texture.filterMode=FilterMode.Point;
         int width = texture.width / columns;
         int height = texture.height / rows;
         var sprites = new Sprite[columns * rows];

@@ -29,7 +29,7 @@ public sealed class ReportTitle : MonoBehaviour
         var start = ReportUI.Button(menu.transform, "▶ 새 게임", .411f, .36f, .589f, .416f, paper, ink,
             () => { ReportStageOne.ResetRun(); transition.StartNewGame(); });
         var resume = ReportUI.Button(menu.transform, "이어하기", .411f, .30f, .589f, .356f, paper, ink,
-            transition.StartNewGame);
+            ReportStageOne.ContinueRun);
         resume.interactable = PlayerPrefs.HasKey(ReportStageOne.CheckpointKey);
         if (!resume.interactable) resume.GetComponentInChildren<Text>().color = new Color32(70, 98, 105, 255);
         var settings = ReportUI.Place(screen, "Settings", 0, 0, 1, 1);
@@ -52,6 +52,8 @@ public sealed class ReportTitle : MonoBehaviour
         });
         settings.gameObject.SetActive(false);
         var blackout = ReportUI.Image(screen, "Blackout", 0, 0, 1, 1, Color.clear);
+        ReportUI.Label(menu.transform,"방향키 / WASD  이동     E  조사·대화     1 / 2  선택     Esc  일시정지",.04f,.061f,.96f,.123f,26,Color.white);
+        ReportUI.Label(menu.transform,"최유진   2025280109",.04f,.012f,.96f,.06f,20,paper);
         transition.Configure(logo, red, menu, blackout, "ReportPrologue");
         events.GetComponent<EventSystem>().SetSelectedGameObject(start.gameObject);
     }

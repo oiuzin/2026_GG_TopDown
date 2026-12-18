@@ -1,0 +1,19 @@
+이상 보고서  /  2025280109 최유진
+게임그래픽실전 · Unity 6000.3.23f1 · 2026_GG_TopDown
+방한복 디자인 및 원화  최유진 (unity.jpg). 보행 시트는 AI 보조, 칸 정렬 및 도트 후처리.
+인물 초상  제공받은 R E D A C T PNG를 바탕으로 색 수 제한, 48px 도트화 및 부분 보정.
+배경 및 타일  기존 이상 보고서 프로젝트의 ArcticMaps와 AnomalyReport 리소스. 기존 AI 보조 이미지 포함.
+PixAI  https://pixai.art/   아이템과 혈흔, 사건 및 감시 화면, 외부 기지, 구조선, 후속 탐사대, 설원 크리처. 일부 장면은 기존 AI 보조 컷 사용.
+개발 보조  ChatGPT, Codex. 발표 자료 편집 보조 Claude.
+한글 서체  Galmuri11 · 이민서 · SIL Open Font License 1.1 · https://quiple.dev/galmuri
+음악  alex-morgan  /  Ambient Horror Creepy Atmosphere Dark
+https://pixabay.com/ko/music/주변-ambient-horror-creepy-atmosphere-dark-587402/
+효과  SoundReality  /  Boom Impact
+https://pixabay.com/ko/sound-effects/영화-및-특수-효과-boom-impact-645942/
+게임에 편집 및 혼합해 사용. Pixabay Content License https://pixabay.com/service/license-summary/
+아이템 획득음, 추격 리듬, 심박, 종이 넘김, 돌진, 발소리, 마찰음, 금속 셔터, 노크, 무전 잡음, 신호음 및 긴장음은 합성.
+연출 참고  https://youtu.be/KYs_paFkFhI  (음원 미사용)
+
+PixAI 생성 후 분리 및 도트 보정  E 추격 및 설원 변이체, 게임 아이콘
+
+보행 6인 72프레임  Pixel Art Village (pixelartvillage.org) 픽셀 크기 4, 프레임당 100 × 100 px.
