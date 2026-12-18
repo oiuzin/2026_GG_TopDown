@@ -54,6 +54,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
     private Sprite[] playerFrames, enemyFrames, morphFrames;
     [SerializeField] private Camera view;
     private Spot nearest;
+    private SpriteRenderer investigationMarker;
     private Vector2 enemySpawn, enemyTarget;
     private int playerDirection, enemyDirection;
     private float enemyGrace, lungeCooldown, lungeWindup, lungeRemaining;
@@ -108,7 +109,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
         public string Name;
         public Action Inspect;
         public Func<bool> Available;
-        public SpriteRenderer Marker;
+        public bool IsInvestigation;
     }
 
     private void Start()
@@ -119,6 +120,9 @@ public sealed partial class ReportStageOne : MonoBehaviour
             foreach (BoxCollider2D obstacle in furniture)
                 if (obstacle && obstacle.isActiveAndEnabled) furnitureBounds.Add(obstacle.bounds);
         BuildInterface();
+        investigationMarker = RendererAt("조사 대상 표시", Arrow(), Vector2Int.zero, 8);
+        investigationMarker.color = Signal;
+        investigationMarker.enabled = false;
         playerFrames = ReportUI.Sheet("Film/Field", 3, 4, 100);
         enemyFrames = ReportUI.Sheet("Crew/E_Chase_96x96", 3, 4, 48);
         morphFrames = ReportUI.Sheet("Crew/morph", 4, 2, 60);
@@ -290,7 +294,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
             }, () => scenario == 1
                 ? (external ? phase == Phase.Evacuate :
                     (phase != Phase.Chase || destination == "관제실"))
-                : !whiteoutRun);
+                : !whiteoutRun, isInvestigation: false);
         }
     }
 
@@ -382,23 +386,30 @@ public sealed partial class ReportStageOne : MonoBehaviour
 
     private static Texture2D CreateSightMask(Color32 tint, Vector2 facing)
     {
-        const int size = 64;
-        var mask = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        mask.wrapMode = TextureWrapMode.Clamp;
+        bool directional = facing != Vector2.zero;
+        int size = directional ? 128 : 64;
+        float center = (size - 1) * .5f;
+        var mask = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
         var pixels = new Color32[size * size];
         for (int y = 0; y < size; y++)
         for (int x = 0; x < size; x++)
         {
-            float dx = (x - 31.5f) / 31.5f * 1.78f;
-            float dy = (y - 31.5f) / 31.5f;
-            var offset = new Vector2(dx, dy);
-            float distance = offset.magnitude;
-            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.46f, .77f, distance));
-            if (facing != Vector2.zero)
+            var offset = new Vector2((x - center) / center * 1.78f, (y - center) / center);
+            float nearEdge = .46f;
+            float farEdge = .77f;
+            if (directional)
             {
-                float beam = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.74f, .84f, Vector2.Dot(facing, offset.normalized)));
-                strength *= 1 - beam * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.80f, 1.2f, distance)));
+                float alignment = Vector2.Dot(facing, offset.normalized);
+                float forward = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.1f, 1f, alignment));
+                farEdge = Mathf.Lerp(.24f, .78f, forward);
+                nearEdge = farEdge * .35f;
             }
+
+            float strength = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(nearEdge, farEdge, offset.magnitude));
             pixels[y * size + x] = new Color32(tint.r, tint.g, tint.b, (byte)(strength * 252));
         }
         mask.SetPixels32(pixels);
@@ -449,7 +460,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
         AddSpot("감시실 CCTV", 70, 99, () =>
         {
             power.Add("감시");
-            vignette.color = Color.white;
+            vignette.color = new Color(1, 1, 1, .97f);
             PlayEffect("shutter");
             Speak(()=>StartCoroutine(Shock(true)), "CCTV 01|정비실 — A", "CCTV 02|배전실 — A",
                 "CCTV 03|본관동 복도. 봉쇄한 문 안쪽에 E가 서 있다.","CCTV 03|…없다. 다시 보니 복도는 비어 있다.",
@@ -468,7 +479,7 @@ public sealed partial class ReportStageOne : MonoBehaviour
         AddSpot("전력 제어 단말", 74, 97, () =>
         {
             power.Add("복구");
-            vignette.color = new Color(1, 1, 1, .28f);
+            vignette.color = new Color(1, 1, 1, .86f);
             PlayEffect("shutter");
             Speak(null, "시스템|주 발전기 재가동 완료. 내부 네트워크 연결 완료.",
                 "본부|전력 공급 정상화를 확인했습니다. 구조선 도착까지 현재 상태를 유지하십시오.");
@@ -647,9 +658,9 @@ public sealed partial class ReportStageOne : MonoBehaviour
                 return;
             }
             if (name == "휴게실" && !loungeOpened) OpenLounge();
-        }, () => phase != Phase.Chase || name == "관제실");
+        }, () => phase != Phase.Chase || name == "관제실", isInvestigation: false);
         AddSpot("복도로 나가기", threshold.x, threshold.y, () => Travel(leave, "복도"),
-            () => phase != Phase.Chase);
+            () => phase != Phase.Chase, isInvestigation: false);
     }
 
     private Door MakeDoor(string name, Vector2Int destination)
@@ -800,21 +811,23 @@ public sealed partial class ReportStageOne : MonoBehaviour
         }, () => phase <= Phase.Verify);
     }
 
-    private void AddSpot(string name, int x, int y, Action action, Func<bool> available)
+    private void AddSpot(string name, int x, int y, Action action, Func<bool> available,
+        bool isInvestigation = true)
     {
-        AddSpot(name, MainBuildingPlan.World(new Vector2Int(x, y)), action, available);
+        AddSpot(name, MainBuildingPlan.World(new Vector2Int(x, y)), action, available, isInvestigation);
     }
 
-    private void AddSpot(string name, Vector2 position, Action action, Func<bool> available)
+    private void AddSpot(string name, Vector2 position, Action action, Func<bool> available,
+        bool isInvestigation = false)
     {
-        var marker = RendererAt(name + " 표시", null, MainBuildingPlan.Cell(position), 8);
-        marker.sprite = Arrow();
-        marker.color = Signal;
-        marker.transform.localScale = Vector3.one;
-        marker.transform.position = (Vector3)position + Vector3.up * .88f;
-        marker.enabled = false;
-        spots.Add(new Spot { Position = position,
-            Name = name, Inspect = action, Available = available, Marker = marker });
+        spots.Add(new Spot
+        {
+            Position = position,
+            Name = name,
+            Inspect = action,
+            Available = available,
+            IsInvestigation = isInvestigation
+        });
     }
 
     static Sprite arrowSprite;
@@ -1225,7 +1238,8 @@ public sealed partial class ReportStageOne : MonoBehaviour
         var position = (Vector2)player.transform.position;
         position = Slide(player, position, motion);
         motion=position-(Vector2)player.transform.position; Footstep(motion); player.transform.position = position;
-        Animate(player, playerFrames, motion, ref playerDirection);
+        Vector2 facingMotion = scenario == 2 ? move : motion;
+        Animate(player, playerFrames, motion, ref playerDirection, facingMotion);
         Follow(1 - Mathf.Exp(-9 * Time.deltaTime));
 
         if (storageKey && storageKey.gameObject.activeSelf
@@ -1337,8 +1351,40 @@ public sealed partial class ReportStageOne : MonoBehaviour
         }
 
         hint.text = phase==Phase.Chase && nearest==null ? "" : nearest != null ? $"[E]  {nearest.Name}" : "WASD / 방향키 이동   ·   E 상호작용";
+    }
+
+    private void LateUpdate()
+    {
+        if (!investigationMarker) return;
+        investigationMarker.enabled = false;
+        if (!player || dialogue != null || choosing || cutscene || whiteoutRun || phase == Phase.Finished
+            || logbook || (pauseMenu && pauseMenu.gameObject.activeSelf)) return;
+
+        Vector2 position = player.transform.position;
+        Vector2? target = null;
+        float bestDistanceSquared = 10f;
         foreach (Spot spot in spots)
-            spot.Marker.enabled = !spot.Name.EndsWith(" 대화")&&spot.Available()&&(spot.Position-position).sqrMagnitude<10&&ClearPath(position,spot.Position);
+        {
+            if (!spot.IsInvestigation) continue;
+
+            float distanceSquared = (spot.Position - position).sqrMagnitude;
+            if (distanceSquared >= bestDistanceSquared || !spot.Available() || !ClearPath(position, spot.Position))
+                continue;
+
+            bestDistanceSquared = distanceSquared;
+            target = spot.Position;
+        }
+
+        if (storageKey && storageKey.gameObject.activeInHierarchy)
+        {
+            Vector2 keyPosition = storageKey.transform.position;
+            if ((keyPosition - position).sqrMagnitude < bestDistanceSquared && ClearPath(position, keyPosition))
+                target = keyPosition;
+        }
+
+        if (!target.HasValue) return;
+        investigationMarker.transform.position = target.Value + Vector2.up * .88f;
+        investigationMarker.enabled = true;
     }
 
     private bool ClearPath(Vector2 start, Vector2 destination, bool includeFurniture = false)
@@ -1529,11 +1575,14 @@ public sealed partial class ReportStageOne : MonoBehaviour
         return start;
     }
 
-    private void Animate(SpriteRenderer renderer, Sprite[] frames, Vector2 motion, ref int direction)
+    private void Animate(SpriteRenderer renderer, Sprite[] frames, Vector2 motion, ref int direction,
+        Vector2? facingMotion = null)
     {
         bool moving = motion.sqrMagnitude > .000001f;
-        if (moving) direction = Mathf.Abs(motion.y) > Mathf.Abs(motion.x) ? (motion.y < 0 ? 0 : 1)
-            : (motion.x < 0 ? 2 : 3);
+        Vector2 facing = facingMotion ?? motion;
+        if (facing.sqrMagnitude > .000001f)
+            direction = Mathf.Abs(facing.y) > Mathf.Abs(facing.x) ? (facing.y < 0 ? 0 : 1)
+                : (facing.x < 0 ? 2 : 3);
         float length=motion.magnitude;
           if(length>.38f)length=4*Time.deltaTime;
           stride.TryGetValue(renderer,out float distance);
